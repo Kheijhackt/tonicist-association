@@ -15,6 +15,7 @@ This repository contains the official Tonicist Association website. It is a clie
 - `src/utils/linksCleaner.js`: Google Drive PDF/image URL conversion. Reuse these helpers instead of duplicating Drive-link parsing.
 - `src/styles/`: component-specific styles; `src/index.css` and `src/App.css` contain global styles.
 - `api/`: Vercel serverless endpoints. Server secrets belong only here, never in `src/`.
+- `local-api.mjs` and `vite.config.js`: Vite development-only adapter for the same API handlers; it loads server environment variables from `.env` without exposing them to the client.
 - `public/`: Vite static assets.
 - `index.html`: Vite SPA shell and metadata.
 - `home.html` and `server.cjs`: legacy/local utilities, not the React production entry path. Do not assume they participate in deployed routing.
@@ -28,7 +29,7 @@ This repository contains the official Tonicist Association website. It is a clie
 - Vite via the `npm:rolldown-vite` override.
 - React Bootstrap/Bootstrap and MUI are installed. Existing components primarily use React Bootstrap and ordinary CSS/inline styles; follow the local style of the area being changed instead of introducing another UI approach.
 - Styling uses global CSS variables, plain CSS, and some inline styles. There is no CSS-module or Tailwind setup.
-- No automated test framework is currently configured.
+- The local API adapter has focused Node.js tests in `tests/local-api.test.mjs`.
 
 Use these commands from the repository root:
 
@@ -38,13 +39,14 @@ npm run dev
 npm run lint
 npm run build
 npm run preview
+node --test tests/local-api.test.mjs
 ```
 
 For changes to JavaScript or JSX, run at least `npm run lint` and `npm run build` unless the task is explicitly documentation-only or an environment limitation prevents it. Report any pre-existing unrelated failure rather than silently changing unrelated code.
 
 ## Runtime Architecture and Routing
 
-`App` fetches `/api/get-gist?timestamp=${Date.now()}` before rendering the routed application. The timestamp intentionally bypasses stale content. It also calls `/api/update-visitCount` once on mount in `useEffect`. React StrictMode can run development effects more than once, but production behavior should remain the goal.
+`App` fetches `/api/get-gist?timestamp=${Date.now()}` before rendering the routed application. The timestamp intentionally bypasses stale content. It also calls `/api/update-visitCount` once on mount in `useEffect`. Vite's development server runs the API handlers locally with server-side `.env` values; Vercel handles them in production. Restart Vite after changing `.env`. Local requests use the configured live services, including counter updates and admin saves. React StrictMode can run development effects more than once, but production behavior should remain the goal.
 
 All content consumers read from `ContentContext`. Do not replace this with duplicate global fetches unless the task specifically changes the architecture. Preserve the current loading gate: public routes should not assume content exists before the loading phase completes.
 
@@ -149,7 +151,8 @@ Do not assume the current endpoint, model, or authorization placeholder is a dur
 - Preserve user changes and untracked work. Inspect the relevant files before editing, especially files with generated-looking output or active local modifications.
 - Treat `dist/`, lockfiles, `.vercel`, and environment files as generated or machine-managed. Do not hand-edit build output; update source and regenerate artifacts only when the task requires it.
 - Validate the directly affected behavior first, then run lint/build for JavaScript/JSX changes. For UI changes, inspect both desktop and mobile behavior; for Gist schema or admin changes, verify every reader and editor involved.
-- There is no test suite yet. If a change is high-risk, add a focused test and the minimal test tooling only when it is justified and consistent with the project, or document the validation gap.
+- Beyond the local API adapter's focused Node.js tests, there is no general test suite. For high-risk changes, add focused tests when justified or document the validation gap.
+- Whenever you make changes, briefly summarize what you changed in your final response.
 
 ## Keep These Instructions Current
 
