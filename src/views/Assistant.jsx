@@ -67,21 +67,6 @@ ${faqText}
     setLoading(true);
 
     try {
-      const recentMessages = updatedMessages.slice(-20);
-
-      const payload = {
-        model: "adamo1139/Hermes-3-Llama-3.1-8B-FP8-Dynamic",
-        messages: [
-          {
-            role: "system",
-            content: systemPrompt,
-          },
-          ...recentMessages,
-        ],
-        temperature: 0.2,
-        max_tokens: 500,
-      };
-
       const response = await fetch("/api/assistant-response", {
         method: "POST",
         headers: {
@@ -93,9 +78,18 @@ ${faqText}
         }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
+      if (response.status === 429) {
+        throw new Error("The assistant has reached its temporary usage limit.");
+      }
+      if (!response.ok) {
+        throw new Error(data?.error || "Assistant request failed");
+      }
 
-      const assistantReply = data?.reply || "I couldn't generate a response.";
+      const assistantReply = data?.reply;
+      if (!assistantReply) {
+        throw new Error("Invalid assistant response");
+      }
 
       setMessages((prev) => [
         ...prev,
@@ -109,12 +103,15 @@ ${faqText}
         ...prev,
         {
           role: "assistant",
-          content: "Something went wrong while contacting the assistant.",
+          content:
+            error.message === "The assistant has reached its temporary usage limit."
+              ? `${error.message} Please try again shortly.`
+              : "Something went wrong while contacting the assistant.",
         },
       ]);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }
 
   return (

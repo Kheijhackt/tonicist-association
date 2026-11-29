@@ -111,17 +111,17 @@ Keep frontend requests relative (`/api/...`) so Vercel rewrites work in producti
 - `POST /api/update-gist`: accepts `{ content, password }`; checks `ADMIN_PASSWORD`, `GIST_ID`, and `GITHUB_TOKEN`, then patches `tonicist-contents.json` in GitHub.
 - `GET /api/get-visitCount`: proxies `GET_VISIT_COUNT_API`.
 - `GET /api/update-visitCount`: proxies `UPDATE_VISIT_COUNT_API`.
-- `POST /api/assistant-response`: accepts `{ messages, systemPrompt }`, keeps the latest 20 messages, and proxies to the Hermes-compatible chat-completions endpoint.
+- `POST /api/assistant-response`: accepts `{ messages, systemPrompt }`, keeps the latest 20 messages, and proxies to Groq's OpenAI-compatible chat-completions endpoint using `GROQ_API_KEY`.
 
 Serverless handlers use the Vercel-style `(req, res)` contract. Enforce the expected HTTP method, handle upstream HTTP failures, and return JSON. Validate request data at the server boundary. Do not trust client-side validation alone.
 
-Environment variables used by the server are `CONTENT_API`, `ADMIN_PASSWORD`, `GIST_ID`, `GITHUB_TOKEN`, `GET_VISIT_COUNT_API`, and `UPDATE_VISIT_COUNT_API`. Never print secret values in logs or errors. `.env` files, `.vercel`, `node_modules`, and `dist` are ignored and must not be committed.
+Environment variables used by the server are `CONTENT_API`, `ADMIN_PASSWORD`, `GIST_ID`, `GITHUB_TOKEN`, `GET_VISIT_COUNT_API`, `UPDATE_VISIT_COUNT_API`, and `GROQ_API_KEY`. Never print secret values in logs or errors. `.env` files, `.vercel`, `node_modules`, and `dist` are ignored and must not be committed.
 
 ## Assistant Behavior
 
 The assistant is grounded only in `about` and `faqs`. Its prompt is assembled in `src/views/Assistant.jsx` and sent with at most the recent conversation history. Preserve this narrow knowledge scope unless the product requirement explicitly changes it. Keep the server endpoint responsible for external model communication rather than calling the provider directly from components.
 
-Do not assume the current endpoint, model, or authorization placeholder is a durable secret or production-grade authentication scheme. Any assistant security or prompt change must preserve clear server-side input validation and avoid exposing secrets in `src/`.
+Treat the Groq endpoint and selected model as configurable integration details. Any assistant security or prompt change must preserve clear server-side input validation and avoid exposing `GROQ_API_KEY` in `src/`.
 
 ## UI and Styling Conventions
 
