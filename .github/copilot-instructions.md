@@ -119,7 +119,7 @@ Environment variables used by the server are `CONTENT_API`, `ADMIN_PASSWORD`, `G
 
 ## Assistant Behavior
 
-The assistant is grounded only in `about` and `faqs`. Its prompt is assembled in `src/views/Assistant.jsx` and sent with at most the recent conversation history. Preserve this narrow knowledge scope unless the product requirement explicitly changes it. Keep the server endpoint responsible for external model communication rather than calling the provider directly from components.
+The assistant is grounded only in `about` and `faqs`. Its prompt is assembled in `src/views/Assistant.jsx` and sent with at most the recent conversation history. Assistant replies support safe Markdown rendering (without raw HTML); user messages remain plain text. Preserve this narrow knowledge scope unless the product requirement explicitly changes it. Keep the server endpoint responsible for external model communication rather than calling the provider directly from components.
 
 Treat the Groq endpoint and selected model as configurable integration details. Any assistant security or prompt change must preserve clear server-side input validation and avoid exposing `GROQ_API_KEY` in `src/`.
 

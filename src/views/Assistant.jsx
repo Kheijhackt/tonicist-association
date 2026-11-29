@@ -1,4 +1,5 @@
 import { useContext, useMemo, useState } from "react";
+import ReactMarkdown from "react-markdown";
 import ContentContext from "../utils/ContentContext";
 import "../styles/Assistant.css";
 
@@ -123,7 +124,24 @@ ${faqText}
           {messages.map((message, index) => (
             <div key={index} className={`chat-message ${message.role}`}>
               <strong>{message.role === "user" ? "You" : "Assistant"}</strong>
-              <p style={{ whiteSpace: "pre-line" }}>{message.content}</p>
+              {message.role === "assistant" ? (
+                <div className="message-markdown">
+                  <ReactMarkdown
+                    skipHtml
+                    components={{
+                      a: ({ children, ...props }) => (
+                        <a {...props} target="_blank" rel="noreferrer">
+                          {children}
+                        </a>
+                      ),
+                    }}
+                  >
+                    {message.content}
+                  </ReactMarkdown>
+                </div>
+              ) : (
+                <p className="user-message-content">{message.content}</p>
+              )}
             </div>
           ))}
 
