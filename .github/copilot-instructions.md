@@ -1,0 +1,158 @@
+# Tonicist Association Website
+
+## Project Purpose
+
+This repository contains the official Tonicist Association website. It is a client-rendered React application served by Vite and deployed to Vercel. The public site and its content-driven admin panel share one GitHub Gist JSON document as their source of truth.
+
+## Project Map
+
+- `src/main.jsx`: React entry point; mounts `App` under `React.StrictMode`.
+- `src/App.jsx`: loads site content, increments the visit count, provides `ContentContext`, defines all client routes, and controls the global loading and announcement UI.
+- `src/views/`: route-level pages. Keep page composition here and reusable UI in `src/components/`.
+- `src/components/`: shared public-site components.
+- `src/views/admin/components/`: editors for the Gist-backed content sections.
+- `src/utils/ContentContext.js`: the app-wide content provider contract.
+- `src/utils/linksCleaner.js`: Google Drive PDF/image URL conversion. Reuse these helpers instead of duplicating Drive-link parsing.
+- `src/styles/`: component-specific styles; `src/index.css` and `src/App.css` contain global styles.
+- `api/`: Vercel serverless endpoints. Server secrets belong only here, never in `src/`.
+- `public/`: Vite static assets.
+- `index.html`: Vite SPA shell and metadata.
+- `home.html` and `server.cjs`: legacy/local utilities, not the React production entry path. Do not assume they participate in deployed routing.
+- `vercel.json`: `/api/*` function routing and SPA fallback to `index.html`.
+
+## Technology and Commands
+
+- JavaScript and JSX, not TypeScript.
+- React 19 with functional components and hooks.
+- React Router DOM 7 using `BrowserRouter`, `Routes`, and `Route`.
+- Vite via the `npm:rolldown-vite` override.
+- React Bootstrap/Bootstrap and MUI are installed. Existing components primarily use React Bootstrap and ordinary CSS/inline styles; follow the local style of the area being changed instead of introducing another UI approach.
+- Styling uses global CSS variables, plain CSS, and some inline styles. There is no CSS-module or Tailwind setup.
+- No automated test framework is currently configured.
+
+Use these commands from the repository root:
+
+```text
+npm install
+npm run dev
+npm run lint
+npm run build
+npm run preview
+```
+
+For changes to JavaScript or JSX, run at least `npm run lint` and `npm run build` unless the task is explicitly documentation-only or an environment limitation prevents it. Report any pre-existing unrelated failure rather than silently changing unrelated code.
+
+## Runtime Architecture and Routing
+
+`App` fetches `/api/get-gist?timestamp=${Date.now()}` before rendering the routed application. The timestamp intentionally bypasses stale content. It also calls `/api/update-visitCount` once on mount in `useEffect`. React StrictMode can run development effects more than once, but production behavior should remain the goal.
+
+All content consumers read from `ContentContext`. Do not replace this with duplicate global fetches unless the task specifically changes the architecture. Preserve the current loading gate: public routes should not assume content exists before the loading phase completes.
+
+Public routes are:
+
+- `/`: `Home`
+- `/events`: `Events`
+- `/performances`: `Performances`
+- `/resources`: `Resources`
+- `/gallery`: `Gallery`
+- `/faqs`: `Faqs`
+- `/assistant`: `Assistant`
+- `/about`: `About`
+- `/admin`: `Admin`
+
+When adding or renaming a route, inspect and update navigation in `src/components/NavigationBar.jsx`, the route declaration in `src/App.jsx`, and Vercel behavior as needed.
+
+## Content Contract
+
+The Gist-backed JSON is the public site's data model and must be treated as a compatibility contract. Current top-level sections are:
+
+```text
+announcements: { active, title, message }
+home: { title, subtitle, backgroundImagePath }
+events: { title, googleCalendarUrl, timerText, timerGoal }
+performances: { title, videos[] }
+resources: { title, items[] }
+gallery: { groupPhotos, funnyMoments }
+faqs: { title, items[] }
+about: { title, description, staff[] }
+```
+
+List-item shapes currently are:
+
+```text
+performances.videos[]: { videoId, title, date, description, pdfPath }
+resources.items[]: { textHeader, textContent, pdfPath }
+gallery.groupPhotos and gallery.funnyMoments: { title, images[] }
+gallery.*.images[]: { img, title, description }
+faqs.items[]: { question, answer, pdfPath }
+about.staff[]: { name, role, img }
+```
+
+`timerGoal` is an ISO-style datetime with a `+08:00` timezone suffix produced by `EventsEditor`. Preserve that behavior unless the event-time model is deliberately migrated. YouTube performance media uses a raw `videoId`, not a full watch URL. Optional PDF links are stored in `pdfPath` and rendered through the Google Drive conversion helper where appropriate.
+
+When changing this schema, update all of the affected surfaces together: `App.jsx` or the relevant view, the reusable consumer, the matching admin editor, the assistant grounding if applicable, and the API/admin persistence assumptions. Prefer backward-compatible reads or an explicit migration instead of making the live Gist payload incompatible.
+
+## Admin Workflow
+
+The admin route holds a local copy of the fetched content and edits one section at a time. `Save All` sends the complete content object and the entered password to `/api/update-gist`. Keep editor props controlled and preserve immutable state updates, including nested `gallery` updates in `src/views/Admin.jsx`.
+
+The admin password is verified by `/api/admin-auth`, then retained in React state for the later Gist save. The save endpoint must independently verify the password again. Never expose `ADMIN_PASSWORD`, `GITHUB_TOKEN`, or other secrets to client code, browser storage, or committed environment files.
+
+The Gist update endpoint writes to the `tonicist-contents.json` file in the Gist identified by `GIST_ID`. Preserve the full-document save behavior unless a concurrency-safe partial-update design is implemented deliberately.
+
+## Serverless API Contracts
+
+Keep frontend requests relative (`/api/...`) so Vercel rewrites work in production.
+
+- `GET /api/get-gist`: requires `CONTENT_API`; returns the complete content JSON.
+- `POST /api/admin-auth`: accepts `{ password }`; checks `ADMIN_PASSWORD`.
+- `POST /api/update-gist`: accepts `{ content, password }`; checks `ADMIN_PASSWORD`, `GIST_ID`, and `GITHUB_TOKEN`, then patches `tonicist-contents.json` in GitHub.
+- `GET /api/get-visitCount`: proxies `GET_VISIT_COUNT_API`.
+- `GET /api/update-visitCount`: proxies `UPDATE_VISIT_COUNT_API`.
+- `POST /api/assistant-response`: accepts `{ messages, systemPrompt }`, keeps the latest 20 messages, and proxies to the Hermes-compatible chat-completions endpoint.
+
+Serverless handlers use the Vercel-style `(req, res)` contract. Enforce the expected HTTP method, handle upstream HTTP failures, and return JSON. Validate request data at the server boundary. Do not trust client-side validation alone.
+
+Environment variables used by the server are `CONTENT_API`, `ADMIN_PASSWORD`, `GIST_ID`, `GITHUB_TOKEN`, `GET_VISIT_COUNT_API`, and `UPDATE_VISIT_COUNT_API`. Never print secret values in logs or errors. `.env` files, `.vercel`, `node_modules`, and `dist` are ignored and must not be committed.
+
+## Assistant Behavior
+
+The assistant is grounded only in `about` and `faqs`. Its prompt is assembled in `src/views/Assistant.jsx` and sent with at most the recent conversation history. Preserve this narrow knowledge scope unless the product requirement explicitly changes it. Keep the server endpoint responsible for external model communication rather than calling the provider directly from components.
+
+Do not assume the current endpoint, model, or authorization placeholder is a durable secret or production-grade authentication scheme. Any assistant security or prompt change must preserve clear server-side input validation and avoid exposing secrets in `src/`.
+
+## UI and Styling Conventions
+
+- Reuse the shared palette in `src/index.css`: `--green-primary`, `--green-secondary`, `--green-light`, `--green-dark`, `--white`, `--background`, `--text-dark`, `--border-color`, and `--shadow-soft`.
+- The established visual language is Nunito typography, dark-green headings, pale backgrounds, white content cards, green controls, soft shadows, and modest radii.
+- Global heading, button, input, textarea, image, link, and list behavior is defined in `src/index.css`; account for it before adding local overrides.
+- Keep `.content` spacing and fixed musical-note background layering in mind when changing page layout. Background and modal layers use high or negative `z-index` values.
+- Preserve responsive behavior with flex wrapping, Bootstrap breakpoints, `clamp()`, and focused media queries. Check desktop and mobile when changing layouts, modals, galleries, the chat, or the admin controls.
+- Reuse `CollapsibleList` for FAQ/resource-style disclosure content, `DisplayGallery` for galleries, `RecitalCard`/`RecitalModal` for performances, and `DisplayAlert`/`LoadingModal` for status UI when their behavior fits.
+- Avoid introducing a new component or state library for a small local problem. Extend the current component boundary first.
+
+## Coding Conventions
+
+- Use default exports for React components and named exports for utilities, following existing examples.
+- Use functional components and hooks. Keep render-time values derived from props/context rather than duplicating them in state.
+- Use camel-cased, capitalized filenames for React components (`NavigationBar.jsx`) and descriptive lowercase names for utility files.
+- Preserve established prop and content field names. Avoid renaming persisted keys casually.
+- Keep effects limited to synchronization and external side effects; do not hide rendering logic in them.
+- Use immutable updates and stable list keys. Avoid indexes as keys when a stable content value is available.
+- Keep API and external-link behavior in focused modules/components. Reuse `src/utils/api.js` or `linksCleaner.js` when appropriate instead of creating parallel helpers.
+- Follow ESLint; do not disable rules without a concrete reason. The repository currently permits uppercase/underscore unused variables via its `no-unused-vars` ignore pattern.
+- Comments should explain non-obvious constraints, not narrate straightforward JSX. Existing JSDoc is used on several helpers/components but is not required for trivial code.
+
+## Change Discipline
+
+- Make the smallest coherent change that fixes the root issue. Do not refactor unrelated UI or endpoint code just because it is nearby.
+- Preserve user changes and untracked work. Inspect the relevant files before editing, especially files with generated-looking output or active local modifications.
+- Treat `dist/`, lockfiles, `.vercel`, and environment files as generated or machine-managed. Do not hand-edit build output; update source and regenerate artifacts only when the task requires it.
+- Validate the directly affected behavior first, then run lint/build for JavaScript/JSX changes. For UI changes, inspect both desktop and mobile behavior; for Gist schema or admin changes, verify every reader and editor involved.
+- There is no test suite yet. If a change is high-risk, add a focused test and the minimal test tooling only when it is justified and consistent with the project, or document the validation gap.
+
+## Keep These Instructions Current
+
+Whenever a change adds, removes, or materially changes routes, the Gist schema, admin editors, API endpoints, environment variables, deployment architecture, build tooling, major dependencies, core UI conventions, data flow, or assistant grounding, update this file in the same change. Also update this file when implementation behavior becomes inconsistent with any statement here. Do not leave known discrepancies for a later task; revise the instructions so future prompts receive an accurate project map.
+
+For small bug fixes or localized styling/content changes that do not alter project-wide contracts, no instructions update is needed. When instructions change, keep them concise, verified, and tied to the repository's actual implementation rather than desired future architecture.
