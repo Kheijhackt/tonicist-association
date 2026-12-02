@@ -1,0 +1,18 @@
+schema_version: 1
+module_path: ""
+title: Tonicist Association Website (Frontend + Backend)
+scope:
+    - .gitignore
+    - README.md
+    - count.txt
+    - eslint.config.js
+    - home.html
+    - index.html
+    - package-lock.json
+    - package.json
+    - rate-limits.md
+    - vercel.json
+    - vite.config.js
+source_files: []
+depends_on: []
+related_to: []

@@ -1,0 +1,1 @@
+Provides a Node.js HTTP server that serves static site files and routes /api/* requests to per-endpoint handlers for gist, visit count, admin auth, and Groq assistant responses.

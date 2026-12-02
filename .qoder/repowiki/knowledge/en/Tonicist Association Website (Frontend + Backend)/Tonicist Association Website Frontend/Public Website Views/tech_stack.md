@@ -1,0 +1,1 @@
+React functional components with hooks (`useContext`, `useState`, `useEffect`, `useMemo`); `react-markdown` for rendering assistant replies; Tailwind-like inline styles rather than a stylesheet framework.

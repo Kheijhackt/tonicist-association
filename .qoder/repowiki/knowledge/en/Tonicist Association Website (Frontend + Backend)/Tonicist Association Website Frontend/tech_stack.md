@@ -1,0 +1,1 @@
+React + react-router-dom for client-side routing; React Context (`ContentContext`) as the sole cross-view data bus; plain `fetch` against a sibling backend's `/api/get-gist` and `/api/update-visitCount` endpoints.

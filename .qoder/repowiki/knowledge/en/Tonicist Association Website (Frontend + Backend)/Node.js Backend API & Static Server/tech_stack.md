@@ -1,0 +1,1 @@
+Vanilla Node.js — CommonJS `server.cjs` using built-in `http`/`fs`/`path`; ES-module `local-api.mjs` using dynamic `import()`; no web framework (Express-style `req`/`res` shim provided inline); external services reached via native `fetch` (Groq OpenAI-compatible chat completions).

@@ -1,0 +1,1 @@
+Bootstraps the React application, wires client-side routing and content fetching, and defines global CSS variables plus shared layout styles.

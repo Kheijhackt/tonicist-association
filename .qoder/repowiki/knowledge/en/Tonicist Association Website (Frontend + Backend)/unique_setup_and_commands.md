@@ -1,0 +1,1 @@
+`npm run dev` starts the Vite dev server which in turn mounts the local API proxy; the backend must be started separately (its own process) so that `local-api.mjs` can forward `/api/*` calls to it. `npm run build` produces the static frontend assets served by the backend's static file server.

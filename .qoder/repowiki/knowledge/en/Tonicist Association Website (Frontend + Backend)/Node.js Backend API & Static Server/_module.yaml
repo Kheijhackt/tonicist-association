@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: backend_api
+title: Node.js Backend API & Static Server
+scope:
+    - api/
+    - server.cjs
+    - local-api.mjs
+source_files: []
+depends_on: []
+related_to:
+    - path: frontend_app
