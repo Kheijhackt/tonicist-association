@@ -1,0 +1,44 @@
+# Tonicist Association - AI Assistant Extra Context
+#
+# Plain text memory for the /assistant screen. One "## " block = one retrievable
+# memory. Keep each block focused on a single question topic and write it the way
+# you would answer a visitor. Text only, no JSON.
+# Editing this file requires a rebuild and redeploy. FAQ and About content is
+# edited from /admin and is always fresher than this file.
+
+## What this assistant can answer
+I can answer questions about the Tonicist Association: what the group is, how to
+join, the prerequisites, how the monthly Zoom performance works, the Google Form,
+programme notes, certificates, video recaps, time zones, performing rules, and who
+runs the association. I only know what is written in the FAQ list and in these
+notes. I cannot answer general music theory, piano technique, math, or other
+world-knowledge questions, and I do not guess when something is not recorded here.
+
+## Who founded Tonicist Association
+The Tonicist Association was founded by Hoi Wing (Acemca) Lam. The website is
+developed by Kian Tubalinal. Members of the group are called Tonicists.
+
+## What kind of organisation it is
+Tonicist Association is a non-profit, online piano performance association that
+runs on a monthly basis and is operated by volunteers. It is dedicated to piano
+only, not to other musical instruments.
+
+## How the performance flow goes
+The monthly flow is: vote on dates in the WhatsApp announcement, submit the Google
+Form, the programme note is released, performance day on Zoom, certificate received,
+submit a video recording, then the video recap is released.
+
+## Who decides the schedule
+The community drives the schedule. Performers vote on possible dates in the WhatsApp
+announcement, and the majority vote determines the final performance time.
+
+## Who to ask when the assistant does not know
+If the assistant does not have an answer, ask in the WhatsApp announcement group or
+message a volunteer. The complete FAQ list is published on the /faqs page of this
+website.
+
+## Membership fee, pricing and refunds
+Nothing is recorded about a membership fee, pricing, cost, payment method or refund
+policy in the FAQs or in these notes, so there is no figure to quote here. Sponsorship
+is mentioned in the FAQs only in a general way. For anything about money, ask a
+volunteer or the WhatsApp announcement group instead of relying on this assistant.

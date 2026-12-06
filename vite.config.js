@@ -18,7 +18,6 @@ export default defineConfig(({ mode }) => ({
           "GITHUB_TOKEN",
           "GET_VISIT_COUNT_API",
           "UPDATE_VISIT_COUNT_API",
-          "GROQ_API_KEY",
         ]) {
           if (env[key] !== undefined) process.env[key] = env[key];
         }
