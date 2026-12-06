@@ -1,0 +1,180 @@
+/* ============================================================================
+ * WINTER — Cinamoroll snow: pastel sky blue over milky white, with Christmas
+ * trim (string lights, candy-cane garland, snowfall and a snowy windowsill).
+ * This file is the reference implementation for writing a new theme:
+ *   1. palette tokens  2. chrome bridge tokens  3. decoration tokens
+ *   4. a few component flourishes scoped to html[data-season="winter"]
+ * ==========================================================================*/
+
+html[data-season="winter"] {
+  /* 1 ── palette ────────────────────────────────────────────────────────── */
+  --surface: #ffffff;
+  --surface-alt: #eff7fc;
+  --page-bg: #eef6fc;
+
+  --accent: #86c1e4;
+  --accent-strong: #5a9dc9;
+  --accent-deep: #23536f;
+  --accent-soft: #dbecf8;
+  --accent-contrast: #ffffff;
+
+  --text: #2a4a5e;
+  --text-muted: #6a8ca3;
+  --heading: #23536f;
+  --link: #3f83b3;
+
+  --line: #cfe5f3;
+  --shadow-soft: 0 4px 14px rgba(110, 160, 195, 0.22);
+  --radius-card: 14px;
+
+  /* 2 ── chrome bridge ──────────────────────────────────────────────────── */
+  --bs-success-rgb: 90, 157, 201;
+  --nav-fg: #ffffff;
+  --nav-fg-muted: rgba(255, 255, 255, 0.86);
+  --nav-toggle-line: rgba(35, 83, 111, 0.38);
+  --nav-toggle-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%2323536f' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2.5' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+  --nav-bg-image: linear-gradient(180deg, #a5cfe9 0%, #6aa8d2 60%, #5a9dc9 100%);
+
+  --loader-bg: #f4fafd;
+  --hero-veil: rgba(240, 249, 254, 0.7);
+  --hero-veil-tint: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0) 42%,
+    rgba(255, 255, 255, 0.55) 76%,
+    rgba(255, 255, 255, 0.92) 100%
+  );
+  --btn-primary-bg: #3f83b3;
+  --sel-bg: #bfe0f5;
+  --sel-fg: #14384f;
+
+  /* 3 ── decoration ─────────────────────────────────────────────────────── */
+  --deco-wash: linear-gradient(
+    180deg,
+    #c9e4f7 0%,
+    #e6f3fb 34%,
+    #f9fdff 72%,
+    #eef6fc 100%
+  );
+  --deco-edge: rgba(255, 255, 255, 0.9);
+  --deco-particle-ink: #bfe0f2;
+  --deco-strip: repeating-linear-gradient(
+    115deg,
+    #ffffff 0 9px,
+    #a9d3ec 9px 18px
+  );
+  --deco-trim-opacity: 1;
+  --deco-bulb-filter: drop-shadow(0 0 7px rgba(190, 230, 250, 0.95));
+}
+
+/* 4 ── component flourishes ───────────────────────────────────────────── */
+
+/* frosted cards with a snow cap resting on top edge */
+html[data-season="winter"] .card {
+  position: relative;
+  background: linear-gradient(180deg, #ffffff 0%, #f7fbfe 100%);
+  border: 1px solid var(--line);
+  border-top: 3px solid #ffffff;
+  box-shadow: 0 8px 22px rgba(110, 160, 195, 0.2);
+}
+
+html[data-season="winter"] .card::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 14px;
+  right: 14px;
+  height: 7px;
+  border-radius: 0 0 70% 70%;
+  background: linear-gradient(180deg, #ffffff, rgba(255, 255, 255, 0.2));
+  filter: blur(0.4px);
+}
+
+/* icy page banner with a hanging icicle fringe */
+html[data-season="winter"] .header-bar {
+  position: relative;
+  background: linear-gradient(180deg, #ffffff 0%, #eaf5fc 60%, #dbecf8 100%);
+  color: var(--accent-deep);
+  border: 1px solid var(--line);
+  text-shadow: 0 1px 0 #ffffff;
+}
+
+html[data-season="winter"] .header-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 8px;
+  background-image: radial-gradient(
+    circle at 8px 0,
+    #dbecf8 5.5px,
+    transparent 6.5px
+  );
+  background-size: 16px 8px;
+  background-repeat: repeat-x;
+}
+
+/* snowy buttons: white frosted fill, deep-blue label */
+html[data-season="winter"] button {
+  background-color: #ffffff;
+  background-image: linear-gradient(180deg, #ffffff, #eaf5fc);
+  color: var(--accent-deep);
+  border: 1px solid #c9e2f2;
+  box-shadow: 0 3px 10px rgba(110, 160, 195, 0.22);
+}
+
+html[data-season="winter"] button:hover {
+  background-color: var(--accent-soft);
+  background-image: linear-gradient(180deg, #f4fafd, #dbecf8);
+  color: var(--accent-deep);
+}
+
+/* chat bubbles: user = glacier blue, assistant = frosted glass */
+html[data-season="winter"] .chat-message.user {
+  background: linear-gradient(180deg, #6aa8d2, var(--accent-strong));
+  border: 1px solid #4b8cba;
+}
+
+html[data-season="winter"] .chat-message.assistant {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(6px);
+}
+
+/* floating "Ask AI" pill turned into a snowball */
+html[data-season="winter"] .ask-ai-fab {
+  background: linear-gradient(180deg, #ffffff, #dbecf8);
+  color: var(--accent-deep);
+  border: 1px solid #c9e2f2;
+  box-shadow: 0 6px 18px rgba(110, 160, 195, 0.32);
+}
+
+html[data-season="winter"] .ask-ai-fab:hover {
+  background: var(--accent-strong);
+  color: #ffffff;
+}
+
+/* frost-tinted string lights on the header garland */
+html[data-season="winter"] .season-decor__bulb:nth-child(4n + 1) {
+  color: #a8d8f0;
+}
+html[data-season="winter"] .season-decor__bulb:nth-child(4n + 2) {
+  color: #eaf6ff;
+}
+html[data-season="winter"] .season-decor__bulb:nth-child(4n + 3) {
+  color: #7fbfe3;
+}
+html[data-season="winter"] .season-decor__bulb:nth-child(4n) {
+  color: #cfeaff;
+}
+
+html[data-season="winter"] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+html[data-season="winter"] ::-webkit-scrollbar-thumb {
+  background: #bcdcef;
+  border-radius: 999px;
+}
+html[data-season="winter"] ::-webkit-scrollbar-track {
+  background: #eef6fc;
+}

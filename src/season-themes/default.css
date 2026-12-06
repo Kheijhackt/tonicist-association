@@ -1,0 +1,50 @@
+/* ============================================================================
+ * DEFAULT THEME — the original Tonicist Association look, captured verbatim
+ * from the previous src/index.css :root block (2026-12-06). Declared on :root
+ * so it is also the safety net for any token a custom theme forgets to set;
+ * every season file overrides it under html[data-season="<id>"].
+ * ==========================================================================*/
+
+:root,
+html[data-season="default"] {
+  /* palette */
+  --surface: #ffffff;
+  --surface-alt: #f8fef9;
+  --page-bg: #f8fef9;
+
+  --accent: #25d366;
+  --accent-strong: #128c7e;
+  --accent-deep: #075e54;
+  --accent-soft: #dcf8c6;
+  --accent-contrast: #ffffff;
+
+  --text: #033333;
+  --text-muted: #4b6b5c;
+  --heading: #075e54;
+  --link: #128c7e;
+
+  --line: #d9f3e2;
+  --shadow-soft: 0 2px 6px rgba(0, 0, 0, 0.08);
+
+  /* bootstrap bridge: navbar bg="success" reads --bs-success-rgb */
+  --bs-success-rgb: 37, 211, 102;
+  --nav-fg: #ffffff;
+  --nav-fg-muted: rgba(255, 255, 255, 0.55);
+  --nav-toggle-line: rgba(255, 255, 255, 0.1);
+  --nav-bg-image: none;
+
+  /* hard-coded surfaces the theme is allowed to take over */
+  --loader-bg: #ffffff;
+  --hero-veil: rgba(240, 255, 240, 0.75);
+  --hero-veil-tint: none;
+  --btn-primary-bg: var(--accent);
+  --sel-bg: var(--accent-soft);
+  --sel-fg: var(--accent-deep);
+
+  /* decoration stays off — this theme is intentionally a no-op */
+  --deco-wash: none;
+  --deco-edge: transparent;
+  --deco-trim-opacity: 0;
+  --deco-strip: none;
+  --deco-particle-ink: var(--accent-deep);
+}

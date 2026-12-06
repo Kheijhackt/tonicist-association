@@ -1,27 +1,8 @@
 /* Import Font */
 @import url("https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap");
 
-:root {
-  /* ---- COLOR PALETTE ---- */
-  --green-primary: #25d366;
-  --green-secondary: #128c7e;
-  --green-light: #dcf8c6;
-  --green-dark: #075e54;
-
-  --white: #ffffff;
-  --background: #f8fef9;
-
-  /* Text colors */
-  --text-dark: #033;
-  --text-light: #ffffff;
-
-  /* Border + shadows */
-  --border-color: #d9f3e2;
-  --shadow-soft: 0 2px 6px rgba(0, 0, 0, 0.08);
-
-  /* Font */
-  --font-main: "Nunito", sans-serif;
-}
+/* Color tokens live in src/season-themes/ — switch ACTIVE_SEASON in
+   src/season-themes/index.js to retheme the whole site. */
 
 /* ---- GLOBAL RESET ---- */
 * {
@@ -46,7 +27,7 @@ h4,
 h5,
 h6 {
   font-weight: 800;
-  color: var(--green-dark);
+  color: var(--heading);
   margin-bottom: 12px;
   text-align: center;
 }
@@ -55,11 +36,11 @@ p {
   font-weight: 400;
   font-size: 1rem;
   margin-bottom: 14px;
-  color: var(--text-dark);
+  color: var(--text);
 }
 
 a {
-  color: var(--green-secondary);
+  color: var(--link);
   text-decoration: none;
   font-weight: 600;
 }
@@ -70,11 +51,11 @@ a:hover {
 button {
   font-family: var(--font-main);
   padding: 10px 16px;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   border: none;
   cursor: pointer;
-  background-color: var(--green-primary);
-  color: var(--white);
+  background-color: var(--accent);
+  color: var(--accent-contrast);
   font-weight: 700;
   box-shadow: var(--shadow-soft);
   transition: transform 0.1s ease;
@@ -82,7 +63,7 @@ button {
 
 button:hover {
   transform: translateY(-1px);
-  background-color: var(--green-secondary);
+  background-color: var(--accent-strong);
 }
 
 input,
@@ -90,9 +71,9 @@ textarea {
   width: 100%;
   padding: 10px 14px;
   border-radius: 6px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--line);
   font-family: var(--font-main);
-  background: var(--white);
+  background: var(--surface);
   box-shadow: var(--shadow-soft);
 }
 

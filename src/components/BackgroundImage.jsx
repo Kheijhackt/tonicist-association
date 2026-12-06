@@ -39,7 +39,9 @@ const BackgroundImage = ({ photoPath }) => {
     left: 0,
     width: "100%",
     height: "100%",
-    backgroundColor: "rgba(240, 255, 240, 0.75)",
+    backgroundColor: "var(--hero-veil)",
+    /* themes can stack a second wash over the veil (snowdrift, sunset…) */
+    backgroundImage: "var(--hero-veil-tint)",
     pointerEvents: "none", // makes sure overlay doesn't block clicks
   };
 

@@ -1,8 +1,13 @@
 import { useEffect, useState } from "react";
 import "../styles/Background.css";
+import { CURRENT_SEASON } from "../season-themes";
 
 // const notes = ["🎵", "🎶", "♩", "♪"]; // musical notes
 const notes = ["🎵", "🎶", "♩", "♪", "🎼", "🎹", "🎷", "🎺", "🎻"];
+
+/** Each season's registry already carries its own note layer, so standing down
+ *  here keeps the falling mix at the intended seasonal-to-music ratio. */
+const seasonActive = CURRENT_SEASON !== "default";
 
 /**
  * Background component renders a background with falling musical notes.
@@ -15,6 +20,8 @@ function Background() {
   const [particles, setParticles] = useState([]);
 
   useEffect(() => {
+    if (seasonActive) return;
+
     // create 10 musical notes initially
     const initial = Array.from({ length: 10 }, () => ({
       id: Math.random(),
@@ -26,6 +33,8 @@ function Background() {
     }));
     setParticles(initial);
   }, []);
+
+  if (seasonActive) return null;
 
   return (
     <div className="background-container">

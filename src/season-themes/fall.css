@@ -1,0 +1,135 @@
+/* ============================================================================
+ * FALL — harvest amber, rust and walnut: swirling leaves and a warm haze.
+ * ==========================================================================*/
+
+html[data-season="fall"] {
+  /* 1 ── palette ────────────────────────────────────────────────────────── */
+  --surface: #fffdf8;
+  --surface-alt: #fbeee0;
+  --page-bg: #fdf6ec;
+
+  --accent: #e08a3c;
+  --accent-strong: #b5622a;
+  --accent-deep: #6b3a1f;
+  --accent-soft: #fbe6cd;
+  --accent-contrast: #ffffff;
+
+  --text: #3f2c1f;
+  --text-muted: #8a6b53;
+  --heading: #6b3a1f;
+  --link: #b5622a;
+
+  --line: #e8d3ba;
+  --shadow-soft: 0 5px 16px rgba(150, 95, 45, 0.18);
+  --radius-card: 14px;
+
+  /* supporting hues: pumpkin, olive, cream */
+  --rust: #c0562a;
+  --olive: #8a7a2c;
+
+  /* 2 ── chrome bridge ──────────────────────────────────────────────────── */
+  --bs-success-rgb: 224, 138, 60;
+  --nav-fg: #fff8ef;
+  --nav-fg-muted: rgba(255, 248, 239, 0.85);
+  --nav-toggle-line: rgba(107, 58, 31, 0.38);
+  --nav-toggle-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%236b3a1f' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2.5' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+  --nav-bg-image: linear-gradient(180deg, #e79b52 0%, #d07a30 55%, #a95a24 100%);
+
+  --loader-bg: #fdf7ee;
+  --hero-veil: rgba(253, 244, 232, 0.7);
+  --hero-veil-tint: linear-gradient(
+    180deg,
+    rgba(224, 138, 60, 0) 45%,
+    rgba(192, 86, 42, 0.4) 100%
+  );
+  --btn-primary-bg: var(--accent-strong);
+  --sel-bg: #f7cf9f;
+  --sel-fg: #4a2410;
+
+  /* 3 ── decoration ─────────────────────────────────────────────────────── */
+  --deco-wash: linear-gradient(
+    180deg,
+    #f6dfbc 0%,
+    #fbeed8 42%,
+    #fdf6ec 100%
+  );
+  --deco-edge: rgba(240, 205, 160, 0.6);
+  --deco-particle-ink: var(--rust);
+  --deco-strip: repeating-linear-gradient(
+    100deg,
+    var(--rust) 0 8px,
+    #e08a3c 8px 16px,
+    var(--olive) 16px 24px,
+    #6b3a1f 24px 32px
+  );
+  --deco-trim-opacity: 1;
+  --deco-bulb-filter: drop-shadow(0 0 7px rgba(230, 160, 90, 0.9));
+}
+
+/* 4 ── component flourishes ───────────────────────────────────────────── */
+
+html[data-season="fall"] .card {
+  background: linear-gradient(180deg, #fffdf8 0%, #fbf1e3 100%);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  box-shadow: 0 8px 20px rgba(150, 95, 45, 0.16);
+}
+
+html[data-season="fall"] .header-bar {
+  background: linear-gradient(120deg, #f6c789 0%, #e08a3c 55%, #b5622a 100%);
+  color: #fff8ef;
+  border: 1px solid #e8c9a3;
+  text-shadow: 0 1px 3px rgba(107, 58, 31, 0.35);
+}
+
+html[data-season="fall"] .tag {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  border: 1px solid #edc9a2;
+  border-radius: 999px;
+}
+
+html[data-season="fall"] button {
+  background-image: linear-gradient(180deg, #e79b52, var(--accent-strong));
+}
+
+html[data-season="fall"] button:hover {
+  background-image: linear-gradient(180deg, var(--accent-strong), var(--accent-deep));
+}
+
+html[data-season="fall"] .chat-message.user {
+  background: linear-gradient(180deg, #dd8438, #a95a24);
+  border-radius: 18px 18px 5px 18px;
+}
+
+html[data-season="fall"] .chat-message.assistant {
+  background: rgba(255, 253, 248, 0.94);
+  border-color: var(--line);
+  border-radius: 18px 18px 18px 5px;
+}
+
+html[data-season="fall"] .ask-ai-fab {
+  background: linear-gradient(180deg, #c0562a, #6b3a1f);
+  color: #fff8ef;
+}
+
+html[data-season="fall"] .season-decor__bulb:nth-child(3n + 1) {
+  color: #e08a3c;
+}
+html[data-season="fall"] .season-decor__bulb:nth-child(3n + 2) {
+  color: #c0562a;
+}
+html[data-season="fall"] .season-decor__bulb:nth-child(3n) {
+  color: #d9b64a;
+}
+
+html[data-season="fall"] ::-webkit-scrollbar {
+  width: 10px;
+}
+html[data-season="fall"] ::-webkit-scrollbar-thumb {
+  background: #e6c39b;
+  border-radius: 999px;
+}
+html[data-season="fall"] ::-webkit-scrollbar-track {
+  background: #fdf6ec;
+}

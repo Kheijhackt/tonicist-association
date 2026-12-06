@@ -1,0 +1,315 @@
+/* ============================================================================
+ * SEASON BASE — the token contract + decoration machinery.
+ *
+ * Every season overrides these tokens under html[data-season="<id>"]. Nothing
+ * here paints anything on its own: decoration is driven by the registry in
+ * index.js, and every visual token defaults to "invisible"/default.css values,
+ * so the "default" season renders exactly the original website.
+ *
+ * Palette tokens
+ *   --surface        card / input / modal background
+ *   --surface-alt    recessed background (code blocks, chips, hover fills)
+ *   --page-bg        body background colour (under --deco-wash)
+ *   --accent         primary brand fill: buttons, navbar, user chat bubble
+ *   --accent-strong  pressed / hover state, links
+ *   --accent-deep    headings, high-emphasis text on soft fills
+ *   --accent-soft    tags, tints, selected rows
+ *   --accent-contrast text drawn on --accent
+ *   --text / --text-muted / --heading / --link / --line
+ *
+ * Decoration tokens (all opt-in, transparent/none by default)
+ *   --deco-wash      fixed sky gradient behind everything
+ *   --deco-edge      inset vignette colour (frost, haze, warmth)
+ *   --deco-trim      header string-light styling
+ *   --deco-particle-ink colour applied to glyph particles that are not emoji
+ * ==========================================================================*/
+
+:root {
+  /* radii + type stay constant across seasons unless a theme overrides them */
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-pill: 999px;
+  --font-main: "Nunito", sans-serif;
+
+  /* ambient defaults: nothing visible */
+  --deco-wash: none;
+  --deco-edge: transparent;
+  --deco-trim-opacity: 0;
+  --deco-strip: none;
+  --deco-particle-ink: currentColor;
+
+  /* ------------------------------------------------------------------
+   * Navbar chrome fallbacks. Bootstrap's own dark-navbar hamburger icon is
+   * white at 55%, which is exactly what the original site shipped, so it
+   * doubles as the default-theme value. A theme with a pale navbar swaps
+   * --nav-toggle-icon for a dark-ink stroke so the three lines stay visible.
+   * ------------------------------------------------------------------ */
+  --nav-toggle-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.55%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+
+  /* ------------------------------------------------------------------
+   * Legacy aliases. The component stylesheets (index.css, App.css,
+   * Assistant.css, AskAIFab.css …) keep referencing these names, so a
+   * season only has to set the semantic tokens above to recolour them.
+   * ------------------------------------------------------------------ */
+  --green-primary: var(--accent);
+  --green-secondary: var(--accent-strong);
+  --green-dark: var(--accent-deep);
+  --green-light: var(--accent-soft);
+  --white: var(--surface);
+  --background: var(--page-bg);
+  --text-dark: var(--text);
+  --text-light: var(--accent-contrast);
+  --border-color: var(--line);
+}
+
+/* ============================================================================
+ * SITE CHROME BRIDGE
+ * Bridges the Bootstrap navbar + a few hard-coded component surfaces onto the
+ * theme tokens, so a season never has to fight a framework stylesheet.
+ * The `html` prefix deliberately out-specifies Bootstrap regardless of the
+ * order Vite emits the stylesheets in.
+ * ==========================================================================*/
+
+html .navbar-dark,
+html .navbar[data-bs-theme="dark"] {
+  --bs-navbar-color: var(--nav-fg-muted);
+  --bs-navbar-hover-color: var(--nav-fg);
+  --bs-navbar-active-color: var(--nav-fg);
+  --bs-navbar-brand-color: var(--nav-fg);
+  --bs-navbar-brand-hover-color: var(--nav-fg);
+  --bs-navbar-toggler-border-color: var(--nav-toggle-line);
+  --bs-navbar-toggler-icon-bg: var(--nav-toggle-icon);
+}
+
+html .navbar.bg-success {
+  background-image: var(--nav-bg-image);
+}
+
+/* The hamburger is chrome, not a content button: a season's frosted-button
+   treatment would fill it with white and swallow the icon, so it stays
+   transparent and keeps only the theme's own outline and bar colour. */
+html .navbar .navbar-toggler,
+html .navbar .navbar-toggler:hover,
+html .navbar .navbar-toggler:focus {
+  background-color: transparent;
+  background-image: none;
+  border: 1px solid var(--nav-toggle-line);
+  box-shadow: none;
+}
+
+html ::selection {
+  background: var(--sel-bg);
+  color: var(--sel-fg);
+}
+
+/* ============================================================================
+ * DECORATION LAYERS
+ * ==========================================================================*/
+
+.season-decor {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* ambient: sky wash and frost edges sit behind the page content
+   (.App owns z-index 1) */
+.season-decor--ambient {
+  z-index: 0;
+}
+
+/* scene: particles fall in front of the page, like real snow outside a
+   window. pointer-events:none keeps every control clickable. */
+.season-decor--scene {
+  z-index: 2;
+}
+
+/* trim: the string lights / garland draped over the sticky header */
+.season-decor--trim {
+  z-index: 1300;
+  overflow: visible;
+}
+
+.season-decor__wash {
+  position: absolute;
+  inset: 0;
+  background-image: var(--deco-wash);
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.season-decor__edge {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 160px 30px var(--deco-edge);
+}
+
+.season-decor__layer {
+  position: absolute;
+  inset: 0;
+}
+
+.season-particle {
+  position: absolute;
+  top: -8vh;
+  display: inline-block;
+  will-change: transform, opacity;
+  color: var(--deco-particle-ink);
+  text-shadow: 0 1px 6px var(--deco-edge);
+}
+
+.season-particle--fall {
+  animation-name: season-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.season-particle--sway {
+  animation-name: season-sway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.season-particle--rise {
+  top: auto;
+  bottom: -10vh;
+  animation-name: season-rise;
+  animation-timing-function: ease-in;
+  animation-iteration-count: infinite;
+}
+
+.season-particle--drift {
+  top: 6vh;
+  left: -18vw !important;
+  animation-name: season-drift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.season-particle--twinkle {
+  animation-name: season-twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.season-particle--bob {
+  animation-name: season-bob;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+/* ── header trim: a wire with glowing bulbs, draped over the navbar ── */
+.season-decor__trim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 26px;
+  opacity: var(--deco-trim-opacity);
+}
+
+.season-decor__trim::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background-image: var(--deco-strip);
+  background-repeat: repeat-x;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.season-decor__bulb {
+  position: absolute;
+  top: 5px;
+  line-height: 1;
+  animation: season-glow 3.4s ease-in-out infinite;
+  text-shadow: 0 0 6px currentColor;
+  filter: var(--deco-bulb-filter, drop-shadow(0 0 4px rgba(255, 255, 255, 0.9)));
+}
+
+@keyframes season-fall {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--drift, 0px), 118vh, 0);
+  }
+}
+
+@keyframes season-sway {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(var(--drift, 40px), 30vh, 0) rotate(80deg);
+  }
+  50% {
+    transform: translate3d(calc(var(--drift, 40px) * -1), 60vh, 0) rotate(170deg);
+  }
+  75% {
+    transform: translate3d(var(--drift, 40px), 90vh, 0) rotate(260deg);
+  }
+  100% {
+    transform: translate3d(0, 120vh, 0) rotate(340deg);
+  }
+}
+
+@keyframes season-rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+  }
+  100% {
+    transform: translate3d(var(--drift, 20px), -122vh, 0) scale(1.15);
+  }
+}
+
+@keyframes season-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(130vw, -4vh, 0);
+  }
+}
+
+@keyframes season-twinkle {
+  0%,
+  100% {
+    transform: scale(0.55) rotate(-8deg);
+    opacity: 0.1;
+  }
+  50% {
+    transform: scale(1.15) rotate(8deg);
+    opacity: 1;
+  }
+}
+
+@keyframes season-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-7deg);
+  }
+  50% {
+    transform: translate3d(var(--drift, 30px), -22px, 0) rotate(7deg);
+  }
+}
+
+@keyframes season-glow {
+  0%,
+  100% {
+    filter: brightness(0.75) drop-shadow(0 0 2px rgba(255, 255, 255, 0.5));
+  }
+  50% {
+    filter: brightness(1.35) drop-shadow(0 0 9px rgba(255, 255, 255, 0.95));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .season-particle,
+  .season-decor__bulb {
+    animation: none !important;
+  }
+}

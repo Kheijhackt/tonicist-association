@@ -1,0 +1,135 @@
+/* ============================================================================
+ * SUMMER — seaside daylight: turquoise, coral, sunscreen gold, rising bubbles.
+ * ==========================================================================*/
+
+html[data-season="summer"] {
+  /* 1 ── palette ────────────────────────────────────────────────────────── */
+  --surface: #ffffff;
+  --surface-alt: #fff7e6;
+  --page-bg: #fffbf0;
+
+  --accent: #34c2ae;
+  --accent-strong: #14867b;
+  --accent-deep: #0d5f5e;
+  --accent-soft: #d8f6f0;
+  --accent-contrast: #ffffff;
+
+  --text: #23423f;
+  --text-muted: #6d8a86;
+  --heading: #0d5f5e;
+  --link: #14867b;
+
+  --line: #cdeae2;
+  --shadow-soft: 0 5px 16px rgba(20, 134, 123, 0.18);
+  --radius-card: 18px;
+
+  /* sun + coral secondary hues */
+  --sun: #ffd166;
+  --coral: #ff9a62;
+
+  /* 2 ── chrome bridge ──────────────────────────────────────────────────── */
+  --bs-success-rgb: 52, 194, 174;
+  --nav-fg: #ffffff;
+  --nav-fg-muted: rgba(255, 255, 255, 0.85);
+  --nav-toggle-line: rgba(13, 95, 94, 0.38);
+  --nav-toggle-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%230d5f5e' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2.5' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+  --nav-bg-image: linear-gradient(180deg, #56d3c0 0%, #2bb3a3 55%, #14867b 100%);
+
+  --loader-bg: #fffdf5;
+  --hero-veil: rgba(255, 250, 236, 0.66);
+  --hero-veil-tint: linear-gradient(
+    180deg,
+    rgba(255, 209, 102, 0) 40%,
+    rgba(255, 178, 96, 0.5) 100%
+  );
+  --btn-primary-bg: var(--accent-strong);
+  --sel-bg: #ffe4a8;
+  --sel-fg: #5a3c05;
+
+  /* 3 ── decoration ─────────────────────────────────────────────────────── */
+  --deco-wash: linear-gradient(
+    180deg,
+    #bfeeff 0%,
+    #e8f9ff 30%,
+    #fff6d8 68%,
+    #ffe4c4 88%,
+    #fffbf0 100%
+  );
+  --deco-edge: rgba(255, 244, 214, 0.8);
+  --deco-particle-ink: #8fd8ce;
+  --deco-strip: repeating-linear-gradient(
+    115deg,
+    var(--coral) 0 10px,
+    var(--sun) 10px 20px,
+    #34c2ae 20px 30px,
+    #ffffff 30px 40px
+  );
+  --deco-trim-opacity: 0.95;
+  --deco-bulb-filter: drop-shadow(0 0 7px rgba(255, 214, 130, 0.95));
+}
+
+/* 4 ── component flourishes ───────────────────────────────────────────── */
+
+html[data-season="summer"] .card {
+  background: linear-gradient(180deg, #ffffff 0%, #fffaf0 100%);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--sun);
+  box-shadow: 0 10px 24px rgba(20, 134, 123, 0.16);
+}
+
+html[data-season="summer"] .header-bar {
+  background: linear-gradient(120deg, #7fe3d6 0%, #ffd166 70%, #ff9a62 100%);
+  color: #0d4f4b;
+  border: 1px solid #b9ece2;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+html[data-season="summer"] .tag {
+  background: var(--sun);
+  color: #5a3c05;
+  border-radius: 999px;
+}
+
+html[data-season="summer"] button {
+  background-image: linear-gradient(180deg, #22b3a0, #0d5f5e);
+}
+
+html[data-season="summer"] button:hover {
+  background-image: linear-gradient(180deg, var(--accent-strong), var(--accent-deep));
+}
+
+html[data-season="summer"] .chat-message.user {
+  background: linear-gradient(180deg, #45cbb8, var(--accent-strong));
+  border-radius: 18px 18px 4px 18px;
+}
+
+html[data-season="summer"] .chat-message.assistant {
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 18px 18px 18px 4px;
+}
+
+html[data-season="summer"] .ask-ai-fab {
+  background: linear-gradient(180deg, var(--coral), #ef7a3f);
+  color: #40170a;
+}
+
+html[data-season="summer"] .season-decor__bulb:nth-child(3n + 1) {
+  color: var(--sun);
+}
+html[data-season="summer"] .season-decor__bulb:nth-child(3n + 2) {
+  color: var(--coral);
+}
+html[data-season="summer"] .season-decor__bulb:nth-child(3n) {
+  color: #6fdccb;
+}
+
+html[data-season="summer"] ::-webkit-scrollbar {
+  width: 10px;
+}
+html[data-season="summer"] ::-webkit-scrollbar-thumb {
+  background: #a8e5da;
+  border-radius: 999px;
+}
+html[data-season="summer"] ::-webkit-scrollbar-track {
+  background: #fffbf0;
+}

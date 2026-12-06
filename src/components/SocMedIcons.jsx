@@ -1,4 +1,5 @@
 import { SocialIcon } from "react-social-icons";
+import { seasonColor } from "../season-themes";
 
 /**
  * A component that displays social media icons with links to Tonicist Association's profiles.
@@ -26,7 +27,7 @@ const SocMedIcons = () => {
           url={url}
           target="_blank"
           network={network}
-          bgColor="#033"
+          bgColor={seasonColor("iconColor", "#033333")}
           fgColor="#ffffff"
           style={styles.icon}
         />
