@@ -1,6 +1,7 @@
 // LoadingModal.jsx
 import React from "react";
 import "../styles/LoadingModal.css";
+import { seasonColor } from "../season-themes";
 
 /**
  * A loading modal component that displays a loading animation.
@@ -16,7 +17,7 @@ export default function LoadingModal({ visible = true }) {
         trigger="loop"
         stroke="bold"
         state="hover-draw"
-        colors="primary:#25D366"
+        colors={`primary:${seasonColor("loaderColor", "#25D366")}`}
         style={{ width: "150px", height: "150px" }}
       ></lord-icon>
     </div>

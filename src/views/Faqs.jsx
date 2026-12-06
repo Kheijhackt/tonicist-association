@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import ContentContext from "../utils/ContentContext";
 import CollapsibleList from "../components/CollapsibleList";
+import AskAIFab from "../components/AskAIFab";
 
 function Faqs() {
   const rawContents = useContext(ContentContext);
@@ -15,6 +16,7 @@ function Faqs() {
         items={faqs}
         fieldMap={{ heading: "question", content: "answer", pdf: "pdfPath" }}
       />
+      <AskAIFab />
     </>
   );
 }

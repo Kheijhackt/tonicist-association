@@ -50,7 +50,7 @@ export default function PopupAnnouncer({ title, message, active }) {
             : "translate(-50%, -50%) scale(0.95)",
           width: "80%",
           maxHeight: "80%",
-          background: "#fff",
+          background: "var(--surface)",
           borderRadius: "10px",
           zIndex: 1000,
           display: "flex",
@@ -66,10 +66,10 @@ export default function PopupAnnouncer({ title, message, active }) {
           style={{
             position: "relative",
             padding: "16px 20px",
-            borderBottom: "1px solid #ccc",
+            borderBottom: "1px solid var(--line)",
             fontWeight: "bold",
             fontSize: "20px",
-            background: "#f5f5f5",
+            background: "var(--surface-alt)",
           }}
         >
           {title}

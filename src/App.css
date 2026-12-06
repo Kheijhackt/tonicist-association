@@ -6,19 +6,19 @@
 }
 
 .card {
-  background: var(--white);
+  background: var(--surface);
   padding: 20px;
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-soft);
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--line);
   margin-bottom: 20px;
 }
 
 .header-bar {
-  background: var(--green-primary);
+  background: var(--accent);
   padding: 18px;
-  color: var(--white);
-  border-radius: 12px;
+  color: var(--accent-contrast);
+  border-radius: var(--radius-card);
   margin-bottom: 20px;
   text-align: center;
   font-weight: 700;
@@ -29,16 +29,16 @@
 .section-title {
   font-size: 1.2rem;
   font-weight: 700;
-  color: var(--green-secondary);
+  color: var(--accent-strong);
   margin-bottom: 10px;
 }
 
 .tag {
   display: inline-block;
-  background: var(--green-light);
+  background: var(--accent-soft);
   padding: 6px 10px;
   border-radius: 6px;
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--green-dark);
+  color: var(--accent-deep);
 }

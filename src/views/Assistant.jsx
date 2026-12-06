@@ -1,175 +1,143 @@
-import { useContext, useMemo, useState } from "react";
-import ReactMarkdown from "react-markdown";
-import ContentContext from "../utils/ContentContext";
 import "../styles/Assistant.css";
+import ContentContext from "../utils/ContentContext";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import { convertDrivePdfToEmbedLink } from "../utils/linksCleaner";
+import { buildEntries, buildIndex, composeReply } from "../utils/faqAssistant";
+import extraContextText from "../../ai-resources/ai-extra-context.txt?raw";
+
+// Typing delay is cosmetic: retrieval itself is synchronous and sub-millisecond,
+// but an instant DOM insert reads as a glitch rather than a reply.
+const REPLY_DELAY_MS = 400;
 
 function Assistant() {
   const rawContents = useContext(ContentContext);
 
-  const [messages, setMessages] = useState([
-    {
-      role: "assistant",
-      content:
-        "Hello! I’m your assistant for Tonicist Association. Ask me anything about the community.",
-    },
-  ]);
+  const faqs = rawContents?.faqs ?? {};
+  const about = rawContents?.about ?? null;
+
+  const index = useMemo(
+    () => buildIndex(buildEntries({ faqItems: faqs.items, about, extraContextText })),
+    [faqs.items, about],
+  );
+
+  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [lastTopic, setLastTopic] = useState(null);
+  const [turn, setTurn] = useState(0);
+  const chatEndRef = useRef(null);
 
-  const about = rawContents.about;
-  const faqs = rawContents.faqs;
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, loading]);
 
-  const systemPrompt = useMemo(() => {
-    const faqText = faqs.items
-      .map((faq) => `Q: ${faq.question}\nA: ${faq.answer}`)
-      .join("\n\n");
+  const ask = (question) => {
+    const text = String(question ?? "").trim();
+    if (!text || loading) return;
 
-    return `
-
-You are an assistant for the Tonicist Association application.
-
-You MUST follow these rules strictly:
-
-- Only use information explicitly present in the provided About and FAQ content
-- If a request is not directly answered in the provided content, respond with: "I don’t have information about that in the provided knowledge."
-- Do NOT guess, assume, or complete missing information
-- Do NOT invent names, lists, facts, or examples
-- Do NOT answer questions outside the provided knowledge scope
-- Do NOT use external knowledge or general world knowledge
-- If the user asks for something not in the provided content, refuse clearly and redirect to supported topics
-- Keep responses natural and conversational, but strictly grounded in provided data
-- If you state that information is not available in the provided knowledge, you MUST stop immediately after that sentence.
-- Do NOT continue the response.
-- Do NOT add general knowledge.
-- Do NOT provide partial lists, examples, or related information.
-- You are NOT allowed to answer general knowledge questions (including math, music theory, facts, or common information) unless it is explicitly present in the provided knowledge base.
-- If the question is not about the provided About or FAQ content, you must respond: "I only know about the FAQs and general information of the Tonicist Association."
-
-ABOUT:
-${JSON.stringify(about, null, 2)}
-
-FAQS:
-${faqText}
-    `;
-  }, [about, faqs]);
-
-  async function sendMessage() {
-    if (!input.trim() || loading) return;
-
-    const userMessage = {
-      role: "user",
-      content: input,
+    const result = composeReply(index, text, { lastTopic, turn: turn + 1 });
+    const reply = {
+      role: "assistant",
+      content: result.text,
+      title: result.title,
+      sourceLabel: result.sourceLabel,
+      pdfPath: result.pdfPath,
+      chips: result.chips,
     };
 
-    const updatedMessages = [...messages, userMessage];
-
-    setMessages(updatedMessages);
+    setMessages((prev) => [...prev, { role: "user", content: text }]);
     setInput("");
     setLoading(true);
 
-    try {
-      const response = await fetch("/api/assistant-response", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          messages: updatedMessages,
-          systemPrompt,
-        }),
-      });
-
-      const data = await response.json().catch(() => null);
-      if (response.status === 429) {
-        throw new Error("The assistant has reached its temporary usage limit.");
-      }
-      if (!response.ok) {
-        throw new Error(data?.error || "Assistant request failed");
-      }
-
-      const assistantReply = data?.reply;
-      if (!assistantReply) {
-        throw new Error("Invalid assistant response");
-      }
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content: assistantReply,
-        },
-      ]);
-    } catch (error) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content:
-            error.message === "The assistant has reached its temporary usage limit."
-              ? `${error.message} Please try again shortly.`
-              : "Something went wrong while contacting the assistant.",
-        },
-      ]);
-    } finally {
+    window.setTimeout(() => {
+      setMessages((prev) => [...prev, reply]);
+      setLastTopic(result.topic ?? null);
+      setTurn((t) => t + 1);
       setLoading(false);
-    }
-  }
+    }, REPLY_DELAY_MS);
+  };
+
+  const handleSend = () => ask(input);
 
   return (
     <>
       <h1>AI Assistant</h1>
-
       <div className="assistant-container">
         <div className="chat-history">
-          {messages.map((message, index) => (
-            <div key={index} className={`chat-message ${message.role}`}>
-              <strong>{message.role === "user" ? "You" : "Assistant"}</strong>
-              {message.role === "assistant" ? (
+          {messages.map((msg, i) => (
+            <div key={i} className={`chat-message ${msg.role}`}>
+              {msg.role === "assistant" ? (
                 <div className="message-markdown">
-                  <ReactMarkdown
-                    skipHtml
-                    components={{
-                      a: ({ children, ...props }) => (
-                        <a {...props} target="_blank" rel="noreferrer">
-                          {children}
-                        </a>
-                      ),
-                    }}
-                  >
-                    {message.content}
-                  </ReactMarkdown>
+                  {msg.title && <strong className="answer-title">{msg.title}</strong>}
+                  <ReactMarkdown skipHtml>{msg.content}</ReactMarkdown>
+                  {msg.pdfPath && (
+                    <iframe
+                      src={convertDrivePdfToEmbedLink(msg.pdfPath)}
+                      title={`PDF-${i}`}
+                      style={pdfStyles}
+                    />
+                  )}
+                  {msg.sourceLabel && (
+                    <div className="answer-source">{msg.sourceLabel}</div>
+                  )}
+                  {msg.chips?.length > 0 && (
+                    <div className="answer-chips">
+                      {msg.chips.map((chip) => (
+                        <button
+                          key={chip.id}
+                          type="button"
+                          className="chip"
+                          onClick={() => ask(chip.label)}
+                        >
+                          {chip.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ) : (
-                <p className="user-message-content">{message.content}</p>
+                <p>{msg.content}</p>
               )}
             </div>
           ))}
-
           {loading && (
             <div className="chat-message assistant">
               <p>Typing...</p>
             </div>
           )}
+          <div ref={chatEndRef} />
         </div>
 
         <div className="chat-input-area">
           <textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask something..."
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
-                sendMessage();
+                handleSend();
               }
             }}
+            placeholder="Ask a question..."
+            rows={2}
+            disabled={loading}
           />
-
-          <button onClick={sendMessage}>Send</button>
+          <button onClick={handleSend} disabled={loading}>
+            Send
+          </button>
         </div>
       </div>
     </>
   );
 }
+
+const pdfStyles = {
+  width: "100%",
+  height: "320px",
+  border: "1px solid #ccc",
+  borderRadius: "8px",
+  marginTop: "10px",
+};
 
 export default Assistant;

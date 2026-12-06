@@ -75,7 +75,7 @@ const styles = {
     fontWeight: 600,
     color: "var(--green-dark)",
     padding: "10px 0",
-    borderBottom: "1px solid #ddd",
+    borderBottom: "1px solid var(--line)",
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
@@ -83,12 +83,12 @@ const styles = {
   content: {
     padding: "10px 0",
     lineHeight: 1.6,
-    color: "#333",
+    color: "var(--text)",
   },
   pdf: {
     width: "100%",
     height: "400px",
-    border: "1px solid #ccc",
+    border: "1px solid var(--line)",
     borderRadius: "8px",
     marginTop: "10px",
   },

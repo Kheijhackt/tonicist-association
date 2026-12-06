@@ -1,4 +1,6 @@
 import "./App.css";
+import "./season-themes";
+import SeasonDecor from "./season-themes/SeasonDecor";
 import NavigationBar from "./components/NavigationBar";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import ContentContext from "./utils/ContentContext";
@@ -64,6 +66,7 @@ function App() {
             message={contents.announcements.message}
           />
           <Router>
+            <SeasonDecor />
             <Background />
             <div className="App" style={{ position: "relative", zIndex: 1 }}>
               <NavigationBar />

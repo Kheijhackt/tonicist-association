@@ -13,7 +13,9 @@ This repository contains the official Tonicist Association website. It is a clie
 - `src/views/admin/components/`: editors for the Gist-backed content sections.
 - `src/utils/ContentContext.js`: the app-wide content provider contract.
 - `src/utils/linksCleaner.js`: Google Drive PDF/image URL conversion. Reuse these helpers instead of duplicating Drive-link parsing.
+- `src/utils/faqAssistant.js`: the assistant's retrieval engine (normalize, stem, BM25, query-side synonym and idiom expansion, negation scope, confidence tiers). Pure ESM with no React, no `fetch` and no `?raw` import, so `node --test tests/faq-assistant.test.mjs` can run it directly; callers pass the extra-context text in.
 - `src/styles/`: component-specific styles; `src/index.css` and `src/App.css` contain global styles.
+- `ai-resources/ai-extra-context.txt`: curated assistant memory outside the Gist. One `## ` block is one retrievable memory; edits need a rebuild and redeploy, unlike Gist content edited from `/admin`. Imported with Vite's `?raw`.
 - `api/`: Vercel serverless endpoints. Server secrets belong only here, never in `src/`.
 - `local-api.mjs` and `vite.config.js`: Vite development-only adapter for the same API handlers; it loads server environment variables from `.env` without exposing them to the client.
 - `public/`: Vite static assets.
@@ -111,17 +113,20 @@ Keep frontend requests relative (`/api/...`) so Vercel rewrites work in producti
 - `POST /api/update-gist`: accepts `{ content, password }`; checks `ADMIN_PASSWORD`, `GIST_ID`, and `GITHUB_TOKEN`, then patches `tonicist-contents.json` in GitHub.
 - `GET /api/get-visitCount`: proxies `GET_VISIT_COUNT_API`.
 - `GET /api/update-visitCount`: proxies `UPDATE_VISIT_COUNT_API`.
-- `POST /api/assistant-response`: accepts `{ messages, systemPrompt }`, keeps the latest 20 messages, and proxies to Groq's OpenAI-compatible chat-completions endpoint using `GROQ_API_KEY`.
 
 Serverless handlers use the Vercel-style `(req, res)` contract. Enforce the expected HTTP method, handle upstream HTTP failures, and return JSON. Validate request data at the server boundary. Do not trust client-side validation alone.
 
-Environment variables used by the server are `CONTENT_API`, `ADMIN_PASSWORD`, `GIST_ID`, `GITHUB_TOKEN`, `GET_VISIT_COUNT_API`, `UPDATE_VISIT_COUNT_API`, and `GROQ_API_KEY`. Never print secret values in logs or errors. `.env` files, `.vercel`, `node_modules`, and `dist` are ignored and must not be committed.
+Environment variables used by the server are `CONTENT_API`, `ADMIN_PASSWORD`, `GIST_ID`, `GITHUB_TOKEN`, `GET_VISIT_COUNT_API`, and `UPDATE_VISIT_COUNT_API`. Never print secret values in logs or errors. `.env` files, `.vercel`, `node_modules`, and `dist` are ignored and must not be committed.
 
 ## Assistant Behavior
 
-The assistant is grounded only in `about` and `faqs`. Its prompt is assembled in `src/views/Assistant.jsx` and sent with at most the recent conversation history. Assistant replies support safe Markdown rendering (without raw HTML); user messages remain plain text. Preserve this narrow knowledge scope unless the product requirement explicitly changes it. Keep the server endpoint responsible for external model communication rather than calling the provider directly from components.
+The assistant runs entirely in the browser: `src/views/Assistant.jsx` indexes content through `src/utils/faqAssistant.js` and answers from it. There is no assistant API endpoint, no model provider, and no AI key anywhere in this project; do not reintroduce one.
 
-Treat the Groq endpoint and selected model as configurable integration details. Any assistant security or prompt change must preserve clear server-side input validation and avoid exposing `GROQ_API_KEY` in `src/`.
+Grounding is limited to three sources combined into one index: `faqs.items`, the `about` section (description paragraphs plus the staff roster, chunked in code), and `ai-resources/ai-extra-context.txt`. The Gist-backed sources stay fresh through `/admin`; the text file needs a redeploy.
+
+Every reply is verbatim source text. When the evidence is weak the engine hedges or refuses with a fixed phrase from its own arrays rather than composing an answer, so an unmatched question must never produce invented facts. Assistant replies support safe Markdown rendering (without raw HTML); user messages remain plain text. Preserve this narrow knowledge scope unless the product requirement explicitly changes it.
+
+The FAQ list page mounts `src/components/AskAIFab.jsx`, the only assistant entry point; the nav tab for `/assistant` stays hidden.
 
 ## UI and Styling Conventions
 

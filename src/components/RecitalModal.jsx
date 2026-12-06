@@ -35,7 +35,7 @@ function RecitalModal({ videoId, title, date, description, pdfPath, onClose }) {
     >
       <div
         style={{
-          backgroundColor: "white",
+          backgroundColor: "var(--surface)",
           padding: "20px",
           borderRadius: "12px",
           maxWidth: "800px",
@@ -46,7 +46,7 @@ function RecitalModal({ videoId, title, date, description, pdfPath, onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         <h2 style={{ marginBottom: "10px" }}>{title}</h2>
-        <p style={{ color: "#555", marginBottom: "10px" }}>{date}</p>
+        <p style={{ color: "var(--text-muted)", marginBottom: "10px" }}>{date}</p>
 
         {/* Video */}
         <div
@@ -77,7 +77,7 @@ function RecitalModal({ videoId, title, date, description, pdfPath, onClose }) {
         <p
           style={{
             lineHeight: "1.5",
-            color: "#333",
+            color: "var(--text)",
             whiteSpace: "pre-line",
             marginBottom: "10px",
           }}
@@ -92,7 +92,7 @@ function RecitalModal({ videoId, title, date, description, pdfPath, onClose }) {
             style={{
               width: "100%",
               height: "500px",
-              border: "1px solid #ccc",
+              border: "1px solid var(--line)",
               borderRadius: "8px",
               marginBottom: "15px",
             }}
@@ -108,8 +108,8 @@ function RecitalModal({ videoId, title, date, description, pdfPath, onClose }) {
             borderRadius: "8px",
             border: "none",
             cursor: "pointer",
-            backgroundColor: "var(--green-primary)",
-            color: "white",
+            backgroundColor: "var(--btn-primary-bg)",
+            color: "var(--accent-contrast)",
             fontWeight: 600,
             marginLeft: "auto",
             display: "block",

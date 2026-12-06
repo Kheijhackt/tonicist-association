@@ -1,0 +1,131 @@
+/* ============================================================================
+ * SPRING — cherry blossom, fresh leaves, morning light.
+ * ==========================================================================*/
+
+html[data-season="spring"] {
+  /* 1 ── palette ────────────────────────────────────────────────────────── */
+  --surface: #ffffff;
+  --surface-alt: #f3fbf2;
+  --page-bg: #f5fbf3;
+
+  --accent: #74c47c;
+  --accent-strong: #46a05a;
+  --accent-deep: #2c6b45;
+  --accent-soft: #e3f5e2;
+  --accent-contrast: #ffffff;
+
+  --text: #2b4434;
+  --text-muted: #6b8874;
+  --heading: #2c6b45;
+  --link: #3f9c5c;
+
+  --line: #d6eedb;
+  --shadow-soft: 0 4px 14px rgba(120, 175, 130, 0.2);
+  --radius-card: 16px;
+
+  /* blossom is the secondary hue — petals, tags, highlights */
+  --blossom: #ffb7ce;
+  --blossom-deep: #e07fa3;
+
+  /* 2 ── chrome bridge ──────────────────────────────────────────────────── */
+  --bs-success-rgb: 116, 196, 124;
+  --nav-fg: #ffffff;
+  --nav-fg-muted: rgba(255, 255, 255, 0.85);
+  --nav-toggle-line: rgba(44, 107, 69, 0.38);
+  --nav-toggle-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%232c6b45' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2.5' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+  --nav-bg-image: linear-gradient(180deg, #9ad9a2 0%, #6ec47c 55%, #46a05a 100%);
+
+  --loader-bg: #f6fcf4;
+  --hero-veil: rgba(244, 252, 244, 0.68);
+  --hero-veil-tint: linear-gradient(
+    180deg,
+    rgba(255, 231, 240, 0) 45%,
+    rgba(255, 231, 240, 0.55) 100%
+  );
+  --btn-primary-bg: var(--accent-strong);
+  --sel-bg: #ffe1ec;
+  --sel-fg: #6d2f47;
+
+  /* 3 ── decoration ─────────────────────────────────────────────────────── */
+  --deco-wash: linear-gradient(
+    180deg,
+    #fdeaf2 0%,
+    #f6fbf0 40%,
+    #eefaf0 75%,
+    #f5fbf3 100%
+  );
+  --deco-edge: rgba(255, 236, 244, 0.75);
+  --deco-particle-ink: var(--blossom);
+  --deco-strip: repeating-linear-gradient(
+    90deg,
+    #8fd39a 0 6px,
+    #ffd0e0 6px 12px,
+    #b7e4c0 12px 18px,
+    #fff3c4 18px 24px
+  );
+  --deco-trim-opacity: 1;
+  --deco-bulb-filter: drop-shadow(0 0 6px rgba(255, 205, 224, 0.9));
+}
+
+/* 4 ── component flourishes ───────────────────────────────────────────── */
+
+html[data-season="spring"] .card {
+  background: linear-gradient(180deg, #ffffff 0%, #f7fdf6 100%);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--blossom);
+  box-shadow: 0 8px 20px rgba(120, 175, 130, 0.18);
+}
+
+html[data-season="spring"] .header-bar {
+  background: linear-gradient(135deg, #ffe7f0 0%, #e9f9e6 60%, #dcf5e0 100%);
+  color: var(--accent-deep);
+  border: 1px solid #cdeed6;
+}
+
+html[data-season="spring"] .tag {
+  background: var(--blossom);
+  color: #6d2f47;
+  border-radius: 999px;
+}
+
+html[data-season="spring"] button {
+  background-image: linear-gradient(180deg, #86cf8e, var(--accent-strong));
+  border-radius: 999px;
+}
+
+html[data-season="spring"] .chat-message.user {
+  background: linear-gradient(180deg, #8ad192, var(--accent-strong));
+  border-radius: 20px 20px 6px 20px;
+}
+
+html[data-season="spring"] .chat-message.assistant {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: #d6eedb;
+  border-radius: 20px 20px 20px 6px;
+}
+
+html[data-season="spring"] .ask-ai-fab {
+  background: linear-gradient(180deg, var(--blossom), var(--blossom-deep));
+  color: #4a1c2d;
+}
+
+html[data-season="spring"] .season-decor__bulb:nth-child(3n + 1) {
+  color: var(--blossom);
+}
+html[data-season="spring"] .season-decor__bulb:nth-child(3n + 2) {
+  color: #fff0a6;
+}
+html[data-season="spring"] .season-decor__bulb:nth-child(3n) {
+  color: #bfe9c6;
+}
+
+html[data-season="spring"] ::-webkit-scrollbar {
+  width: 10px;
+}
+html[data-season="spring"] ::-webkit-scrollbar-thumb {
+  background: #bfe4c6;
+  border-radius: 999px;
+}
+html[data-season="spring"] ::-webkit-scrollbar-track {
+  background: #f5fbf3;
+}
