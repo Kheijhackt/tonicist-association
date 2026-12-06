@@ -1,0 +1,16 @@
+schema_version: 1
+module_path: frontend_app/public_views
+title: Public Website Views
+scope:
+    - src/views/About.jsx
+    - src/views/Home.jsx
+    - src/views/Assistant.jsx
+    - src/views/Events.jsx
+    - src/views/Faqs.jsx
+    - src/views/Gallery.jsx
+    - src/views/Performances.jsx
+    - src/views/Resources.jsx
+source_files: []
+depends_on: []
+related_to:
+    - path: frontend_app/app_shell

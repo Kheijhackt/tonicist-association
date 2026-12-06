@@ -1,0 +1,1 @@
+Vite 7 (rolldown-vite) + React 19 + MUI/Bootstrap for the frontend; Node.js HTTP server for the backend; ESLint 9 for linting; Vercel for hosting with route rewrites.

@@ -1,0 +1,2 @@
+- Global design tokens (colors, font, shadows) are declared as CSS custom properties under `:root` in `index.css` and reused throughout the app instead of inline hex values.
+- Top-level routes are declared as `<Route path=... element={<View />} />` blocks inside a single `<Routes>` block in `App.jsx`, keeping navigation declarative and centralized.

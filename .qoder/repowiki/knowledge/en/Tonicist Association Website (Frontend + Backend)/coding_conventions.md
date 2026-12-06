@@ -1,0 +1,2 @@
+- Cross-process configuration is centralized through a fixed set of environment variables loaded at startup rather than hard-coded constants.
+- API boundaries are expressed as URL paths under `/api/*` that the frontend fetches and the backend routes to per-endpoint handlers.

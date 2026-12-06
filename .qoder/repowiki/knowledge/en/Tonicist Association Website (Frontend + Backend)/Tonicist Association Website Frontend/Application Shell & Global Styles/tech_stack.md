@@ -1,0 +1,1 @@
+React 18 with `createRoot` and `StrictMode`; `react-router-dom` for client-side routing; Google Fonts (Nunito); CSS custom properties for theming.

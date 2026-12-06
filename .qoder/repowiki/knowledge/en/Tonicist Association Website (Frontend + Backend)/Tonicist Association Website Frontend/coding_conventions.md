@@ -1,0 +1,4 @@
+- Cross-view data flows through the `ContentContext` provider rather than props drilling or local state.
+- Each view lives in `src/views/<Name>.jsx` and delegates rendering to reusable components under `src/components/`.
+- Component-specific CSS is colocated under `src/styles/<Name>.css` and imported alongside the component.
+- API calls originate from `App.jsx` on mount and are not re-fetched inside individual views.

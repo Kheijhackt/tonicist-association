@@ -1,0 +1,1 @@
+React frontend that bootstraps routing, fetches site content from a backend API, and exposes it via a shared ContentContext to public views and the admin area.

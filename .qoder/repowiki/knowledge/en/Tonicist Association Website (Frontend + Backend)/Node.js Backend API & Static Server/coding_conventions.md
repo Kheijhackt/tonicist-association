@@ -1,0 +1,4 @@
+- Each endpoint file under `api/` exports a single default async `handler(req, res)` function that reads `req.body` and writes responses via `res.status(code).json({...})`.
+- Route registration lives in one central `routes` object in `local-api.mjs` mapping pathname → `{ method, load: () => import('./api/<file>.js') }`, keeping HTTP verb and module path declarative.
+- Error responses follow a uniform `{ error: string }` shape, with optional `details` for server-side diagnostics, and status codes are chosen consistently (400 bad request, 401 unauthorized, 405 method not allowed, 413 payload too large, 415 unsupported media type, 500/502 upstream failures).
+- Secrets and external endpoints are read exclusively from `process.env` (`CONTENT_API`, `ADMIN_PASSWORD`, `GROQ_API_KEY`) rather than hard-coded values.

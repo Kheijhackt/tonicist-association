@@ -1,0 +1,1 @@
+`server.cjs` listens on `127.0.0.1:9999` and persists the visitor counter to `count.txt` in its own directory. `local-api.mjs` exposes `localApiMiddleware(req, res, next)` intended to be mounted into an existing Express/Koa/Fastify app rather than run standalone; required env vars are `CONTENT_API`, `ADMIN_PASSWORD`, and `GROQ_API_KEY`.

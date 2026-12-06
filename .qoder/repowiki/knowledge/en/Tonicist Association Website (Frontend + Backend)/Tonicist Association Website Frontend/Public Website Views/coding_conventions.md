@@ -1,0 +1,4 @@
+- Each view component reads its section data via `const rawContents = useContext(ContentContext)` followed by `const contents = rawContents.<sectionName>`, then renders `contents.title` as an `<h1>`.
+- Views compose their UI from small presentational components under `../components/` (e.g. `CollapsibleList`, `DisplayGallery`, `RecitalCard`, `AboutStaff`) instead of implementing layout themselves.
+- Inline style objects are used for layout (flexbox centering, padding, margins) rather than external CSS classes, with occasional single-file CSS imports for complex components like `Assistant`.
+- Async side effects (API calls) use `fetch` against `/api/*` endpoints with `response.ok` checks and error state toggles (`setVisitCountError`, try/catch blocks) before updating UI state.

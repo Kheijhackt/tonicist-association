@@ -1,0 +1,1 @@
+Monorepo-root project wiring a Vite/React frontend and a Node.js backend that together serve the Tonicist Association website, with shared environment variables bridging both sides.

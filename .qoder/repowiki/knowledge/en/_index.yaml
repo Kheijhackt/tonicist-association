@@ -1,0 +1,82 @@
+# 知识卡导出索引文件
+schema_version: 1
+locale: en-US
+branch: main
+nodes_managed: true
+exported_at: "2026-12-02T10:33:01Z"
+modules:
+    "":
+        dir_name: Tonicist Association Website (Frontend + Backend)
+        title: Tonicist Association Website (Frontend + Backend)
+        scope:
+            - .gitignore
+            - README.md
+            - count.txt
+            - eslint.config.js
+            - home.html
+            - index.html
+            - package-lock.json
+            - package.json
+            - rate-limits.md
+            - vercel.json
+            - vite.config.js
+        source_files: []
+        children:
+            - backend_api
+            - frontend_app
+        depends_on: []
+        related_to: []
+    backend_api:
+        dir_name: Node.js Backend API & Static Server
+        title: Node.js Backend API & Static Server
+        scope:
+            - api/
+            - server.cjs
+            - local-api.mjs
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: frontend_app
+    frontend_app:
+        dir_name: Tonicist Association Website Frontend
+        title: Tonicist Association Website Frontend
+        scope:
+            - src/
+        source_files: []
+        children:
+            - frontend_app/app_shell
+            - frontend_app/public_views
+        depends_on: []
+        related_to:
+            - path: backend_api
+    frontend_app/app_shell:
+        dir_name: Application Shell & Global Styles
+        title: Application Shell & Global Styles
+        scope:
+            - src/App.jsx
+            - src/main.jsx
+            - src/index.css
+            - src/App.css
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: frontend_app/public_views
+    frontend_app/public_views:
+        dir_name: Public Website Views
+        title: Public Website Views
+        scope:
+            - src/views/About.jsx
+            - src/views/Home.jsx
+            - src/views/Assistant.jsx
+            - src/views/Events.jsx
+            - src/views/Faqs.jsx
+            - src/views/Gallery.jsx
+            - src/views/Performances.jsx
+            - src/views/Resources.jsx
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: frontend_app/app_shell
