@@ -10,7 +10,8 @@ function Performances() {
   const rawContents = useContext(ContentContext);
 
   const contents = rawContents.performances;
-  const recitals = contents.videos;
+  // The thumbnail comes from the recap, so an older row without one has nothing to show.
+  const recitals = contents.videos.filter((recital) => recital.videoId);
 
   return (
     <>

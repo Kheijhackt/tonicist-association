@@ -57,6 +57,70 @@ export default function Admin() {
     setLoading(false);
   }
 
+  function describeRefresh(mode, result) {
+    const pending = result.pendingNotes?.length
+      ? ` Waiting on a YouTube recap, so not listed: ${result.pendingNotes.join(", ")}.`
+      : "";
+    if (mode === "soft") {
+      const parts = [
+        `${result.performancesAdded?.length || 0} performances`,
+        `${result.groupPhotosAdded || 0} group photos`,
+        `${result.funnyMomentsAdded || 0} funny moments`,
+      ];
+      const stale = result.staleLinks?.length
+        ? ` Run a hard refresh to repair: ${result.staleLinks.join("; ")}`
+        : "";
+      return `Added ${parts.join(", ")}.${stale}${pending}`;
+    }
+    const removed = [
+      ...(result.removedPerformances || []),
+      ...(result.removedGroupPhotos || []),
+      ...(result.removedFunnyMoments || []),
+    ];
+    return `Rebuilt ${result.performances} performances, ${result.groupPhotos} group photos and ${result.funnyMoments} funny moments.${
+      removed.length ? ` Removed: ${removed.join(", ")}.` : ""
+    }${pending}`;
+  }
+
+  // The refresh writes straight to the Gist, so the editor state is re-read instead of reused.
+  async function refresh(mode) {
+    if (mode === "hard") {
+      const confirmed = window.confirm(
+        "Hard refresh rebuilds performances, group photos and funny moments from Google Drive and YouTube. Manual edits in those three sections are overwritten and links missing from Drive are deleted. Continue?",
+      );
+      if (!confirmed) return;
+    }
+
+    setLoading(true);
+    let result = {};
+    try {
+      const res = await fetch(`/api/${mode}-refresh`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: enteredPassword }),
+      });
+
+      try {
+        result = await res.json();
+      } catch {
+        result = { error: "Server returned invalid JSON" };
+      }
+
+      if (!res.ok) throw new Error(result.error || "Unknown error");
+
+      const fresh = await fetch(`/api/get-gist?timestamp=${Date.now()}`).then((r) => r.json());
+      setData(fresh);
+      setAlert({
+        severity: "success",
+        message: result.gistWritten ? describeRefresh(mode, result) : "Already up to date",
+        visible: true,
+      });
+    } catch (err) {
+      setAlert({ severity: "error", message: `${err.message}`, visible: true });
+    }
+    setLoading(false);
+  }
+
   const sections = {
     announcements: (
       <AnnouncerEditor
@@ -174,6 +238,35 @@ export default function Admin() {
       >
         {loading ? "Saving..." : "Save All"}
       </button>
+
+      <div style={{ display: "flex", gap: 12, marginTop: 12 }}>
+        <button
+          onClick={() => refresh("soft")}
+          disabled={loading}
+          style={{
+            flex: 1,
+            padding: "10px 0",
+            fontSize: "18px",
+            borderRadius: "20px",
+            cursor: "pointer",
+          }}
+        >
+          Soft Refresh From Drive
+        </button>
+        <button
+          onClick={() => refresh("hard")}
+          disabled={loading}
+          style={{
+            flex: 1,
+            padding: "10px 0",
+            fontSize: "18px",
+            borderRadius: "20px",
+            cursor: "pointer",
+          }}
+        >
+          Hard Refresh From Drive
+        </button>
+      </div>
 
       {/* Admin password modal */}
       {!authenticated && (

@@ -12,6 +12,8 @@ const routes = {
   },
   "/api/admin-auth": { method: "POST", load: () => import("./api/admin-auth.js") },
   "/api/update-gist": { method: "POST", load: () => import("./api/update-gist.js") },
+  "/api/soft-refresh": { method: "POST", load: () => import("./api/soft-refresh.js") },
+  "/api/hard-refresh": { method: "POST", load: () => import("./api/hard-refresh.js") },
 };
 
 const maxBodyBytes = 4 * 1024 * 1024;

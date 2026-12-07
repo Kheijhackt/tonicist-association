@@ -18,6 +18,10 @@ export default defineConfig(({ mode }) => ({
           "GITHUB_TOKEN",
           "GET_VISIT_COUNT_API",
           "UPDATE_VISIT_COUNT_API",
+          "DRIVE_PROGRAMME_NOTES_FOLDER_ID",
+          "DRIVE_GROUP_PHOTOS_FOLDER_ID",
+          "DRIVE_FUNNY_MOMENTS_FOLDER_ID",
+          "YOUTUBE_CHANNEL_HANDLE",
         ]) {
           if (env[key] !== undefined) process.env[key] = env[key];
         }
