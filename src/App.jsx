@@ -2,6 +2,7 @@ import "./App.css";
 import "./season-themes";
 import SeasonDecor from "./season-themes/SeasonDecor";
 import NavigationBar from "./components/NavigationBar";
+import RadioPlayer from "./components/RadioPlayer";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import ContentContext from "./utils/ContentContext";
 import Background from "./components/Background";
@@ -84,6 +85,8 @@ function App() {
                 </Routes>
               </div>
             </div>
+            {/* Outside <Routes>: the music must outlive navigation. */}
+            <RadioPlayer />
           </Router>
         </ContentContext.Provider>
       )}

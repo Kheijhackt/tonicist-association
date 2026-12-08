@@ -1,0 +1,57 @@
+/* RadioPlayer.css — the one-tap background music button on the home page.
+   Bottom-left keeps it clear of the centred social icons and of AskAIFab,
+   which owns the bottom-right corner. The fill is deliberately not set here:
+   the button inherits the seasonal `button` treatment from base.css, so every
+   theme re-skins it without knowing it exists. */
+
+.radio-button {
+  position: fixed;
+  left: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  /* Under LoadingModal (1000), over page content and the falling season layers. */
+  z-index: 900;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+  letter-spacing: -1px;
+}
+
+.radio-button span {
+  /* the pause glyph is two bars and needs less room than the triangle */
+  transform: translateX(1px);
+}
+
+.radio-button--loading {
+  animation: radio-connecting 1.2s ease-in-out infinite;
+}
+
+.radio-button--unavailable {
+  opacity: 0.55;
+}
+
+@keyframes radio-connecting {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 576px) {
+  .radio-button {
+    left: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radio-button--loading {
+    animation: none;
+  }
+}

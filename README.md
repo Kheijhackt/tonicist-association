@@ -70,3 +70,37 @@ add content.
 
 Run `node --test tests/local-api.test.mjs` to check the local adapter with
 mock services; this test does not write to the configured Gist or counter.
+
+## Background music
+
+`RadioPlayer.jsx` plays one live classical radio channel in the background: no
+account, no API key, no uploaded audio files. It reaches visitors through the
+public Radio Browser API, which only supplies the current stream address.
+
+The behaviour is deliberately asymmetric, because browsers refuse to start
+unmuted audio on their own:
+
+- Opening the site is silent.
+- The first navigation tab clicked starts the music — that click is the gesture
+  the browser requires — and it then keeps playing on every page.
+- That automatic start happens once per visit only. Pressing the home button to
+  stop means "no music while I browse", so no later tab click restarts it; only
+  pressing the button again does.
+- Only the home page shows the button, so that is the only place a visitor can
+  stop it, or restart it by hand.
+
+Volume is fixed at 0.3 and there is no slider, no station picker and no track
+title. The title is not a design choice: Radio Browser reports no now-playing
+data for this station and a browser cannot read metadata out of a live stream,
+so the piece being played is unknowable from the page.
+
+To change the channel, edit `RADIO_STATION` in `src/utils/radioStations.js`:
+`id` is the station's `stationuuid` at radio-browser.info and `stream` must be an
+`https://` URL, because the site is served over https and browsers drop
+mixed-content media. The API is only consulted to pick up a changed stream
+address; if it is unreachable the `stream` URL above is used, so the button never
+depends on it.
+
+Run `node --test tests/radio-player.test.mjs` to check the URL rules and the
+fallback. If the music goes permanently silent, that is the station, not the
+site: swap the entry for another `stationuuid` rather than debugging code.
