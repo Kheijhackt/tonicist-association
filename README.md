@@ -16,6 +16,18 @@ services: visiting the site increments the configured counter, and saving in
 the admin panel updates the configured Gist. React StrictMode can run effects
 more than once in development.
 
+## FAQ content
+
+`faqs` in the Gist is
+`{ title, categories: [{ id, name }], items: [{ question, answer, pdfPath, category }] }`.
+`category` on an item is a category `id` (a kebab-case slug such as `joining`),
+not the display name. Category order sets the heading order on `/faqs`, and item
+order sets the order inside a group; categories with no items are only shown in
+the admin editor. A Gist that still has the flat `{ title, items }` shape, or an
+item whose `category` is missing or unknown, is normalized when the page renders:
+the questions land under `General` (legacy) or `Uncategorized`, and the next save
+from the admin panel writes the normalized shape back.
+
 ## Gist refresh
 
 The admin panel offers two buttons that read content straight from Google Drive

@@ -12,6 +12,7 @@ import AboutEditor from "./admin/components/AboutEditor";
 import LoadingModal from "../components/LoadingModal";
 import DisplayAlert from "../components/DisplayAlert";
 import AnnouncerEditor from "./admin/components/AnnouncerEditor";
+import { normalizeFaqs } from "../utils/faqCategories";
 
 export default function Admin() {
   const contextData = useContext(ContentContext);
@@ -25,11 +26,14 @@ export default function Admin() {
   async function save() {
     setLoading(true);
     let result = {};
+    const content = data?.faqs
+      ? { ...data, faqs: normalizeFaqs(data.faqs) }
+      : data;
     try {
       const res = await fetch("/api/update-gist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: data, password: enteredPassword }),
+        body: JSON.stringify({ content, password: enteredPassword }),
       });
 
       try {
