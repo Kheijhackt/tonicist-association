@@ -1,0 +1,327 @@
+{
+  "title": "Frequently Asked Questions",
+  "categories": [
+    {
+      "id": "about-the-association",
+      "name": "About the Association"
+    },
+    {
+      "id": "joining-membership",
+      "name": "Joining & Membership"
+    },
+    {
+      "id": "performing-at-a-meeting",
+      "name": "Performing at a Meeting"
+    },
+    {
+      "id": "google-forms-scheduling",
+      "name": "Google Forms & Scheduling"
+    },
+    {
+      "id": "time-zones",
+      "name": "Time Zones"
+    },
+    {
+      "id": "zoom-setup-sound-quality",
+      "name": "Zoom Setup & Sound Quality"
+    },
+    {
+      "id": "programme-notes-certificates-video-recaps",
+      "name": "Programme Notes, Certificates & Video Recaps"
+    },
+    {
+      "id": "sharing-talks-personal-recitals",
+      "name": "Sharing, Talks & Personal Recitals"
+    }
+  ],
+  "items": [
+    {
+      "question": "What is Tonicist Association?",
+      "answer": "Tonicist Association is a non-profit group providing monthly piano performance practice opportunities on voluntary basis, also offering comprehensive support to help people rehearse and prepare for such as examinations, auditions and competitions, by hosting online personal recitals. The group was named 'Tonicist' because all of the members are from 'Tonic' and with the suffix '-ist' means people in general.",
+      "pdfPath": "",
+      "category": "about-the-association"
+    },
+    {
+      "question": "What are the prerequisites to join our group?",
+      "answer": "All of you are welcomed to invite new members to the group, but must fulfil these 3 prerequisites:\n1. Must be a Tonic app user.\n2. Must be a piano player (as we are currently not accepting other musical instruments), and would like to perform at least once a year.\n3. Must be okay to join with UTC+8 (Hong Kong Time), usually prefer people from Asian, African, Oceania or European time zone, usually within UTC time +0hr to +11hr.",
+      "pdfPath": "",
+      "category": "joining-membership"
+    },
+    {
+      "question": "Why do we have prerequisites?",
+      "answer": "There are prerequisites of joining the group, to ensure not only the number of performers in every meeting, but also the fairness, by making sure everyone has a chance to perform.\n\nThe duration of the performance is approximately 1 hour (or more), we need to make sure we have enough performers and performance time, imagine there are a hundred of people to be audiences but no performers in the future… We welcome performers from any level and encourage beginners to join too, every performance is like a milestone, to engrave your learning progress.\n\nI always believe that our Tonicists are lovely, helpful and supportive. Just in case if someone violates privacy regulations by posting screen recordings without permission, or even worse such as maliciously edits, I also reserve the right to share the violator’s previous performances on social media to remain fairness and remove him permanently from our group.",
+      "pdfPath": "",
+      "category": "joining-membership"
+    },
+    {
+      "question": "I do not want to perform at all, is that okay to join our group?",
+      "answer": "As this is a performance group, we appreciate for performances. The prerequisite is not hard to achieve, performing once per year only. We protect your privacy and respect your choice, if you are not comfortable to show your face during performances, this is absolutely fine. No worries, you can show your hands only and your performance will definitely not be shown in our video recap as well.",
+      "pdfPath": "",
+      "category": "joining-membership"
+    },
+    {
+      "question": "Is that okay if I delete Tonic app after I join the group, will I be removed?",
+      "answer": "Well, we will not interfere with your personal decision, this is your own choice, I have no reason to remove you. I am always grateful to have Tonic app, giving us opportunities to meet each other and all amazing music friends around the world.",
+      "pdfPath": "",
+      "category": "joining-membership"
+    },
+    {
+      "question": "When will our performance usually hold?",
+      "answer": "The majority of performances are held on weekends in the afternoon/ evening/ night time, at UTC+8 (Hong Kong Time), but they depend on the host and volunteers’ availability. We do have a few performances held on weekdays, providing opportunities for those who are not available on weekends. ",
+      "pdfPath": "",
+      "category": "google-forms-scheduling"
+    },
+    {
+      "question": "What software or device do I need to prepare?",
+      "answer": "Zoom Meeting app and WhatsApp on either your phone, tablet or PC. That is all.",
+      "pdfPath": "",
+      "category": "zoom-setup-sound-quality"
+    },
+    {
+      "question": "What should performers do before and during Zoom Meeting?",
+      "answer": "All performers please remember to enable “Original Sound of Musicians” (tutorial video: https://youtu.be/2OMy2qcBjtk?si=-rh-b_xekSEhZX7L) and join 10 minutes prior to our Zoom Meeting to test your microphone and the sound quality. If you are the last few performers and not available to do a sound test by joining 10 minutes earlier, please do a sound test before you start playing. It is strongly recommended to do a sound test from your own by using your two devices anytime before our Zoom Meeting.\n\nPlease remember to mute your microphone after your performance.",
+      "pdfPath": "",
+      "category": "zoom-setup-sound-quality"
+    },
+    {
+      "question": "What should I do during the sound test before our Zoom Meeting started?",
+      "answer": "Please keep in mind that you MUST enable “Original Sound of Musicians” before you perform. After enabling, please play SOME SCALES FOR AT LEAST 10 SECONDS or A SECTION OF THE PIECE but NOT a chord. There is a risk where audience can hear loudly chords but cannot hear the complete music, we have experienced this before.",
+      "pdfPath": "",
+      "category": "zoom-setup-sound-quality"
+    },
+    {
+      "question": "How to enable “original sound for musicians” in Zoom Meeting?",
+      "answer": "No worries at all, this is very easy. We have video tutorials of both phone and PC versions about how to enable “Original Sound of Musicians”, follow our steps and you will definitely find it.\n\nPlease check out this tutorial: https://youtu.be/2OMy2qcBjtk?si=-rh-b_xekSEhZX7L",
+      "pdfPath": "",
+      "category": "zoom-setup-sound-quality"
+    },
+    {
+      "question": "Can I switch off the camera or choose not showing my face during the Zoom Meeting?",
+      "answer": "Yes of course! We always appreciate your participation and respect your own choice. Feel free to show your face when you feel comfortable at any time.",
+      "pdfPath": "",
+      "category": "performing-at-a-meeting"
+    },
+    {
+      "question": "If I choose “yes” in Google form but after my performance I decided not to include myself in the video recap, what should I do ? ",
+      "answer": "This is absolutely fine. Your privacy is our first priority. Please let me or let our volunteers know as soon as possible before we finish our video recap.",
+      "pdfPath": "",
+      "category": "programme-notes-certificates-video-recaps"
+    },
+    {
+      "question": "I just started learning the piano, I am shy. Can the beginners perform?",
+      "answer": "Yes of course! We always encourage the beginners to perform. You are not alone, we do have beginners in our group and performed before, they did incredibly well. It is okay to show your fingers only if you are shy to show your face. Every performance is a valuable learning experience, we are all learning and improving together.",
+      "pdfPath": "",
+      "category": "performing-at-a-meeting"
+    },
+    {
+      "question": "What kind of pieces can I perform, can I play pop or jazz or anime music?",
+      "answer": "There is no limit of genres. Any genres of music can be performed.\n\nAs for pop music, you can also sing the lyrics while you are playing too, as long as the lyrics are positive and healthy, and no lyric content containing love, sex, violence or anything is forbidden for listeners under 18 years old.",
+      "pdfPath": "",
+      "category": "performing-at-a-meeting"
+    },
+    {
+      "question": "I did not practice but I would like to perform. Can I sight read the pieces?",
+      "answer": "You have never seen a pianist who do not practice at all and sight read the sheet music every time on stage, right?… Since the objective of our group is for performance practice, sight reading is not recommended. We are always happy to listen to you when you are ready.",
+      "pdfPath": "",
+      "category": "performing-at-a-meeting"
+    },
+    {
+      "question": "Can I play chamber music or orchestral music with other musical instruments?",
+      "answer": "Yes of course! For example, we had performers playing the piano and collaborating with the violinist. Since this is a piano performance group, chamber music or orchestral music are very welcomed as long as you are the one who play the piano.",
+      "pdfPath": "",
+      "category": "performing-at-a-meeting"
+    },
+    {
+      "question": "How long can I perform?",
+      "answer": "At least 30 seconds and up to 20 minutes. We will collect the Google forms and calculate the total duration of all performers. However, if time allows, you can also perform a complete sonata or pieces more than 20 minutes up to 30, please let me know if you needed.",
+      "pdfPath": "",
+      "category": "performing-at-a-meeting"
+    },
+    {
+      "question": "Is that okay if I do not watch the complete performance / join the Zoom Meeting in the middle? ",
+      "answer": "Yes definitely! We appreciate to have you in our performance meeting! Just let me know in the Google form so that we can estimate the time with the most participation to take a screenshot memento.",
+      "pdfPath": "",
+      "category": "google-forms-scheduling"
+    },
+    {
+      "question": "Can I perform if I didn’t submit the Google form?",
+      "answer": "It would be easier for us to manage if you can submit the Google form. You will be the last performer if time allows.\n\nNote that: You will not be included in both our programme note and video recap. All performance without the Google form submission will not be counted as fulfilling the prerequisite of performing once a year. You will not receive a certificate as well.",
+      "pdfPath": "",
+      "category": "google-forms-scheduling"
+    },
+    {
+      "question": "What should I write in the brief introduction section of my pieces?",
+      "answer": "No worries, just keep it simple. There is a guideline about what to answer in our Google form. You can write about, for example, why you choose it? How long did you learn it? The background or your piece(s)? Any opinions towards the piece(s)? Your goal to the piece(s)? etc.\n\nNote that: DO NOT answer all of them, these are just examples if you have no idea what to write. The brief introduction you submitted will be shown in our programme note.",
+      "pdfPath": "",
+      "category": "google-forms-scheduling"
+    },
+    {
+      "question": "Can I add the pieces after submitting the Google form? Bonus section?",
+      "answer": "Yes. If you add pieces and submit the Google form again before the deadline, the pieces will be shown in the programme note; vice versa, if you submit after the deadline, the new pieces can only be counted as a bonus section without showing in the programme note and be performed after our last performer.",
+      "pdfPath": "",
+      "category": "google-forms-scheduling"
+    },
+    {
+      "question": "Why it is recommended to use your own device to record yourself during Zoom performance?",
+      "answer": "I suggested that everyone can use your own devices to shoot the video yourself during our performance meeting, as the sound quality and resolution are a lot better than the screen recording. Besides, this can reduce our volunteers’ workload to trim the screen recording as well! However, it is okay if you do not record yourself, let me know and we will do video editing according to the screen recording.",
+      "pdfPath": "",
+      "category": "programme-notes-certificates-video-recaps"
+    },
+    {
+      "question": "Does the video recap must be within 30 seconds to 3 minutes, can I submit with 3.5 minutes?",
+      "answer": "Yes sure, take it easy and no need to be too serious, 3.5 or even 4 minutes is absolutely fine. The purpose of setting time limit for video recap is to reduce video size and total duration. Imagine everyone submitting their complete performances… just like uploading the complete Zoom screen recording on YouTube… It is better to trim the highlights within 30 seconds to around 3 minutes something.",
+      "pdfPath": "",
+      "category": "programme-notes-certificates-video-recaps"
+    },
+    {
+      "question": "What is the function of posters, programme notes, certificates and video recaps respectively, why we do these?",
+      "answer": "Poster: Actually this is the cover page of our programme note.\nProgramme note: A document provides the information of our performance order and the introduction of every performer and their pieces.\nCertificate: This is a good motivation and encouragement to appreciate everyone’s amazing talent and effort on practicing.\nVideo recap: The highlights, the shining moments of our performance. Our Tonicists memory.",
+      "pdfPath": "",
+      "category": "programme-notes-certificates-video-recaps"
+    },
+    {
+      "question": "When will usually the Google Forms, the programme notes, and the video recaps be released respectively?",
+      "answer": "Google Form: Once our volunteers finish editing, usually few days prior to our performance.\nProgramme note: On the performance day or a day before the performance.\nVideo recap: Since the large workload requires, video recap is usually released next month, before our next Zoom performance.",
+      "pdfPath": "",
+      "category": "google-forms-scheduling"
+    },
+    {
+      "question": "If I cannot perform but I have submitted the Google Form, what will happen?",
+      "answer": "Please let me or our volunteers know as soon as possible. If the person submit the Google form but do not show in our Zoom Meeting without telling us in advance more than 3 times, he or she will be removed from our group. Any question please message our founder Acemca Lam, she will try to help.",
+      "pdfPath": "",
+      "category": "google-forms-scheduling"
+    },
+    {
+      "question": "Why the audience need to submit the Google form as well?",
+      "answer": "The reason is that we can estimate the time with the most participation to take a screenshot memento. Also, it is easier for us to know the active and inactive members of our group, for a better management.",
+      "pdfPath": "",
+      "category": "google-forms-scheduling"
+    },
+    {
+      "question": "Why we do not open our group to other musical instruments, but for piano only?",
+      "answer": "I believe that there would be a certain amount of people joining if we accept other musical instruments. I am sorry that we currently do not have enough human power to manage a big group with large amounts of people.",
+      "pdfPath": "",
+      "category": "about-the-association"
+    },
+    {
+      "question": "How to calculate the Zoom Meeting time according to the time zone in your country?",
+      "answer": "I explained it from the welcome message, the list of all our country time zones of our group. According to our pinned WhatsApp welcome message of our group:\n\n(+/- x hr) in the left:\nMeans plus/minus the number of hours of our live meeting performance time = your country time.\nEg: in Germany, there is (-7 hr).\nSo 17:00 (UTC+8) of our performance meeting time = 17:00-7 \n= 10:00am in Germany\n\n[UTC/GMT: +/- x] in the right:\nMeans according to UTC or GMT time, what time it is in your country.\nEg: in Vietnam, there is [UTC/GMT: +7].\nSo if now is 11:00am in UTC time, that means the time now = 11:00+7\n= 18:00 in Vietnam",
+      "pdfPath": "",
+      "category": "time-zones"
+    },
+    {
+      "question": "What is UTC+8?",
+      "answer": "According to Google:According to Google:\nUTC+8 means a time zone 8 hours ahead of Coordinated Universal Time (UTC). It is used by many East Asian and Southeast Asian countries and regions like Hong Kong SAR, Macau SAR, Taiwan, mainland China, Singapore, Malaysia, the Philippines, Brunei, Central Indonesia, Western Australia and specific regions of Russia and more, and it does not observe daylight saving time.",
+      "pdfPath": "",
+      "category": "time-zones"
+    },
+    {
+      "question": "What is “‘MY’ time” in our posters / programme notes?",
+      "answer": "This means “Malaysia time” but not “my time” hahaha!  “Hong Kong Time/ HK time/ HKT” will be used to reduce confusion.",
+      "pdfPath": "",
+      "category": "time-zones"
+    },
+    {
+      "question": "Can I invite my friends or family members who are not Tonic app users / another Tonic users who are not in our group, to join our Zoom meeting and watch the performance?",
+      "answer": "Yes. We decided to allow every performer to invite their family or friends starting from 2026. This is for performers only. Every performer has up to three quotas, to invite maximum 3 friends or family members to watch our complete Zoom performance without joining our WhatsApp group. \n\nGuests are requested to rename themselves upon entering the Zoom Meeting using the following convention: [Guest Name], [Inviter's Name + relationship]   (eg: If I am Acemca, I invite my friend Lily and my mum Jenny, they should change their names into: 'Lily, Acemca’s friend' and 'Jenny, Acemca's mum'). People who do not update their names will NOT be allowed into the Zoom Meeting. Camera on is not a must. \n\nAll the invited guests should be respectful and be friendly to the community. Any violator will be removed from the Zoom Meeting. The performer who invited the violator will not be allowed to invite guests again. Everyone has the responsibility to maintain a healthy environment of our Tonicist group.",
+      "pdfPath": "",
+      "category": "sharing-talks-personal-recitals"
+    },
+    {
+      "question": "Can I record our complete performances and forward to others or post on my social media?",
+      "answer": "Due to the privacy, you are not allowed to do so without permission. Also, we have screen recording of our complete meeting, but all the recordings will not be shared and will be deleted after five months according to the regulations of Zoom Meeting app.",
+      "pdfPath": "",
+      "category": "sharing-talks-personal-recitals"
+    },
+    {
+      "question": "Can I choose not to perform but submit a video instead?",
+      "answer": "No. I am sorry that if we allow people to submit their own video without performing on Zoom, that is defeating the group purpose. The objective of our group is providing performance opportunities to tackle stage fear. This is supposed to be a live performance. Once the rule is broken, I am afraid more will follow suit, people would rather choose to submit video but not perform in Zoom next time.\n\nNote that: Some people have the option to submit their own video recording because their performances were done on Zoom, the purpose of their videos are to guarantee the audio and video quality only.",
+      "pdfPath": "",
+      "category": "performing-at-a-meeting"
+    },
+    {
+      "question": "There are tons of messages in our group, what should I do if I miss the Zoom meeting since I mute the group?",
+      "answer": "I can understand that there are a lot of messages in our group. You can try to mute our group but switch on the notification of the announcement so that you will not miss our important messages in the future.",
+      "pdfPath": "",
+      "category": "google-forms-scheduling"
+    },
+    {
+      "question": "I am going to have my exam / recital / competition etc., can I personally hold an online recital to practice before my actual performance?",
+      "answer": "Yes of course! The objective of our group is to provide performance opportunities. Everyone can perform in front of the encouraging audience. Performance practice is crucial, getting used to performing in front of people naturally helps with stage fright before your actual performance. All levels are welcomed, do not hesitate and just let us know if you needed.",
+      "pdfPath": "",
+      "category": "sharing-talks-personal-recitals"
+    },
+    {
+      "question": "What should I do if I would like to hold my personal online recital?",
+      "answer": "1. Send us:\nThe poster or programme note if you have, or\nAnything about your pieces and little introduction of yourself\n2. Tell us:\nTotal performance duration\n⁠Date & time\n⁠Pieces you perform\n3. Discuss and schedule a Zoom time with us\n4. We will share your poster and details etc. in both our group and announcements, and send the Zoom link before your performance starts.",
+      "pdfPath": "",
+      "category": "sharing-talks-personal-recitals"
+    },
+    {
+      "question": "Can I forward our posts or tag @Tonicist Association in our social media like instagram, Facebook and YouTube?",
+      "answer": "Yes. It is definitely okay. Welcome to forward and share our posts to your family and friends!",
+      "pdfPath": "",
+      "category": "sharing-talks-personal-recitals"
+    },
+    {
+      "question": "I have some ideas of certificates / posters / programme notes templates, can you use my design in the coming performance?",
+      "answer": "Yes of course! We are so happy to use your artworks and designs! We often find ourselves facing the dilemma of selecting attractive templates. We would appreciate if you can share the templates. Please let us know before we start making the posters, programme notes and certificates.",
+      "pdfPath": "",
+      "category": "programme-notes-certificates-video-recaps"
+    },
+    {
+      "question": "I accidentally delete my certificates, is it possible to receive it again?",
+      "answer": "Yes, we saved the documents in Google Drive. I can send to you again if you needed.",
+      "pdfPath": "",
+      "category": "programme-notes-certificates-video-recaps"
+    },
+    {
+      "question": "If I already know my internet connection is poor before the Zoom Meeting, what are the possible methods to continue my performance and make sure the sound quality?",
+      "answer": "If the audio quality is poor due to internet issue,  you can try these two options:\nFirstly, you can prepare two devices for Zoom Meeting: one for audio only and switch off the camera, the other one for video only and mute your microphone.\nSecondly, if it does not work, the final option is to open a Tonic studio and invite all of us to join.",
+      "pdfPath": "",
+      "category": "zoom-setup-sound-quality"
+    },
+    {
+      "question": "Can I hold a Zoom Meeting to share my thoughts, or to conduct a talk such as practice techniques, music theory etc.?",
+      "answer": "We are delighted to know that you have something to share! We believe there is much we can learn from your approach and thought, it is a wonderful opportunity for us to exchange our ideas! Please feel free to arrange a session whenever you are ready, let us know and we will coordinate scheduling and send to our announcement.",
+      "pdfPath": "",
+      "category": "sharing-talks-personal-recitals"
+    },
+    {
+      "question": "Will there be any other activities, apart from regular Zoom performance?",
+      "answer": "Stay tuned! We only have regular monthly Zoom performance at the moment but we will have more activities in the future!",
+      "pdfPath": "",
+      "category": "about-the-association"
+    },
+    {
+      "question": "Are there any comments or marks given after everyone’s performance, especially by the advanced pianists in our group?",
+      "answer": "No, we do not give any comments or marks for the Zoom performance. Our main purpose is to encourage each other, not to judge. We are here to genuinely support each other through the struggles and challenges during learning. Tonicist is the platform providing performance opportunities in a friendly environment, not to be a competition or a piano lesson.",
+      "pdfPath": "",
+      "category": "performing-at-a-meeting"
+    },
+    {
+      "question": "Why we do not have a Tonicist piano competition?",
+      "answer": "Organising a piano competition is unfair to beginners in our group, as the piano level of our group members are varied. The advanced or professional pianists would always win if we hold the competition. Our purpose is always not to judge performance quality, but to share music positively with encouraging atmosphere. To keep supportive and non-competitive environments, we decided against holding any piano competitions.",
+      "pdfPath": "",
+      "category": "about-the-association"
+    },
+    {
+      "question": "What do the volunteer and admins usually do?",
+      "answer": "I always appreciate our lovely volunteers to help with our performance. These are what we do for every Zoom performance:\n\n1. Admin stuff, such as replying all private messages, editing Google Forms, giving out polls, sending reminders etc., managing the group.\n2. Zoom Meeting host, needs to be available at least 2 hours, and trims the screen recording of each performer and sends to them.\n3. Master of ceremonies (MC), needs to be available for the complete meeting.\n4. Posters.\n5. Programme notes.\n6. Certificates.\n7. Video recaps.\n8. Running social media, such as Instagram and YouTube.\n9. Website editing.\n10. Ambassador, including discovering new Tonic users and encouraging them, also letting more people know our Tonicist performance group!",
+      "pdfPath": "",
+      "category": "joining-membership"
+    },
+    {
+      "question": "Can I be the volunteer?",
+      "answer": "We appreciate your help! We are currently recruiting volunteers proficient in Canva or any video editing software for creating video recaps, editing program notes, and designing posters. Please let us know at anytime if you are interested.",
+      "pdfPath": "",
+      "category": "joining-membership"
+    },
+    {
+      "question": "Is there any sponsorship for our association?",
+      "answer": "No unfortunately, I paid for Zoom Premium myself. We would appreciate if you can sponsor us!",
+      "pdfPath": "",
+      "category": "about-the-association"
+    }
+  ]
+}
