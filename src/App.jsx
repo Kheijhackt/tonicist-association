@@ -11,6 +11,7 @@ import LoadingModal from "./components/LoadingModal";
 import Home from "./views/Home";
 import Events from "./views/Events";
 import Performances from "./views/Performances";
+import Collection from "./views/Collection";
 import Resources from "./views/Resources";
 import Gallery from "./views/Gallery";
 import Faqs from "./views/Faqs";
@@ -76,6 +77,7 @@ function App() {
                   <Route path="/" element={<Home />} />
                   <Route path="/events" element={<Events />} />
                   <Route path="/performances" element={<Performances />} />
+                  <Route path="/collection" element={<Collection />} />
                   <Route path="/resources" element={<Resources />} />
                   <Route path="/gallery" element={<Gallery />} />
                   <Route path="/faqs" element={<Faqs />} />

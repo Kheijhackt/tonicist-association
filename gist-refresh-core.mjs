@@ -1,6 +1,21 @@
 // gist-refresh-core.mjs
 // Shared logic for the admin gist refresh endpoints. Not an endpoint itself.
 import process from "node:process";
+import {
+  buildTimestampedLink,
+  fetchVideoDescription,
+  parseChapterDescription,
+  timestampToSeconds,
+} from "./youtube-collection.mjs";
+
+const COLLECTION_TITLE = "Collection";
+// Watch pages are fetched a few at a time so a channel scan stays quick
+// without hammering YouTube from one serverless invocation.
+const COLLECTION_FETCH_CONCURRENCY = 5;
+// A scan loads every recap watch page and YouTube throttles such bursts, so a
+// single rejection is often transient. One short retry keeps false fetch
+// errors out of the scan.
+const COLLECTION_RETRY_DELAY_MS = 500;
 
 const driveFolderViewUrl = (folderId) =>
   `https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(folderId)}#list`;
@@ -137,7 +152,13 @@ function toRecapVideo({ videoId, headline }) {
   return { ordinal, videoId, date };
 }
 
-export async function listRecapVideos() {
+/**
+ * Read the channel's Videos tab once and return every upload in the order the
+ * page lists it (newest first). Duplicate lockups for the same video are
+ * collapsed, keeping the first occurrence.
+ * @returns {Promise<{ videoId: string, headline: string }[]>}
+ */
+export async function listChannelVideos() {
   const handle = requireEnv("YOUTUBE_CHANNEL_HANDLE");
   const html = await fetchText(
     `https://www.youtube.com/@${encodeURIComponent(handle)}/videos`,
@@ -147,13 +168,89 @@ export async function listRecapVideos() {
   if (!payload) throw new Error("Could not locate the YouTube channel payload");
   const lockups = [];
   collectLockups(JSON.parse(payload), lockups);
-  const byOrdinal = new Map();
+
+  const seen = new Set();
+  const videos = [];
   for (const entry of lockups) {
+    if (seen.has(entry.videoId)) continue;
+    seen.add(entry.videoId);
+    videos.push(entry);
+  }
+  return videos;
+}
+
+/** Keep only recap-titled uploads, keyed by recital ordinal. */
+export function selectRecapVideos(channelVideos) {
+  const byOrdinal = new Map();
+  for (const entry of channelVideos) {
     const recap = toRecapVideo(entry);
     // The tab is newest first, so the first upload seen for an ordinal wins.
     if (recap && !byOrdinal.has(recap.ordinal)) byOrdinal.set(recap.ordinal, recap);
   }
   return byOrdinal;
+}
+
+export async function listRecapVideos() {
+  return selectRecapVideos(await listChannelVideos());
+}
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Retry a rejected watch page once; only the final failure is recorded.
+async function fetchDescriptionWithRetry(videoId) {
+  try {
+    return await fetchVideoDescription(videoId);
+  } catch {
+    await wait(COLLECTION_RETRY_DELAY_MS);
+    return fetchVideoDescription(videoId);
+  }
+}
+
+// A collection scan is per recap video: fetch its description, parse the
+// timestamp lines, and remember per-video outcomes so a hard refresh can keep
+// existing entries when a description could not be read.
+async function scanCollection(videos) {
+  const targets = [...videos.values()];
+  const byVideo = [];
+  const videosWithChapters = [];
+  const videosWithoutChapters = [];
+  const chapterFetchErrors = [];
+
+  for (let index = 0; index < targets.length; index += COLLECTION_FETCH_CONCURRENCY) {
+    const batch = targets.slice(index, index + COLLECTION_FETCH_CONCURRENCY);
+    const descriptions = await Promise.allSettled(
+      batch.map((video) => fetchDescriptionWithRetry(video.videoId)),
+    );
+    for (let offset = 0; offset < batch.length; offset += 1) {
+      const video = batch[offset];
+      const outcome = descriptions[offset];
+      if (outcome.status === "rejected") {
+        const message = outcome.reason?.message || "Description fetch failed";
+        byVideo.push({ videoId: video.videoId, items: [], error: message });
+        chapterFetchErrors.push({ videoId: video.videoId, message });
+        continue;
+      }
+      const chapters = parseChapterDescription(outcome.value);
+      const items = chapters.map((chapter) => ({
+        videoId: video.videoId,
+        title: chapter.title,
+        // The start time lives inside the link, so the card opens the video at
+        // the chapter without a separate timestamp field.
+        link: buildTimestampedLink(video.videoId, chapter.startSeconds),
+      }));
+      byVideo.push({ videoId: video.videoId, items, error: null });
+      if (items.length) videosWithChapters.push(video.videoId);
+      else videosWithoutChapters.push(video.videoId);
+    }
+  }
+
+  return {
+    items: byVideo.flatMap((video) => video.items),
+    byVideo,
+    videosWithChapters,
+    videosWithoutChapters,
+    chapterFetchErrors,
+  };
 }
 
 async function readCurrentContent() {
@@ -193,13 +290,17 @@ async function collectSources() {
     requireEnv("DRIVE_GROUP_PHOTOS_FOLDER_ID"),
     requireEnv("DRIVE_FUNNY_MOMENTS_FOLDER_ID"),
   ];
-  const [notes, photos, funnyFiles, videos] = await Promise.all([
+  const [notes, photos, funnyFiles, channelVideos] = await Promise.all([
     listDriveFolder(notesFolder),
     listDriveFolder(photosFolder),
     listDriveFolder(funnyFolder),
-    listRecapVideos(),
+    listChannelVideos(),
   ]);
-  const funnyDates = await Promise.all(funnyFiles.map((file) => readLastModified(file.id)));
+  const videos = selectRecapVideos(channelVideos);
+  const [funnyDates, collection] = await Promise.all([
+    Promise.all(funnyFiles.map((file) => readLastModified(file.id))),
+    scanCollection(videos),
+  ]);
 
   return {
     notes: notes
@@ -219,6 +320,7 @@ async function collectSources() {
       .filter((file) => file.ordinal),
     funny: funnyFiles.map((file, index) => ({ ...file, lastModified: funnyDates[index] })),
     videos,
+    collection,
     ignored: [notes, photos].flat().filter((file) => !parseOrdinal(file.name)).map((file) => file.name),
   };
 }
@@ -288,6 +390,52 @@ function pendingNotes(sources) {
     .map((note) => note.name);
 }
 
+function collectionVideoId(entry) {
+  if (typeof entry?.videoId === "string" && entry.videoId) return entry.videoId;
+  return /[?&]v=([A-Za-z0-9_-]+)/.exec(entry?.link || "")?.[1] || "";
+}
+
+function collectionStartSeconds(entry) {
+  const fromLink = /[?&]t=(\d+)s?(?:&|$)/.exec(entry?.link || "")?.[1];
+  if (fromLink !== undefined) return Number(fromLink);
+  return timestampToSeconds(entry?.timestamp) ?? 0;
+}
+
+// Identity for append-only dedup. Derived from the link so a hand-edited row
+// still matches the entry a new scan would produce.
+function collectionEntryKey(entry) {
+  const videoId = collectionVideoId(entry);
+  if (!videoId) return `title:${entry?.title || ""}`;
+  return `${videoId}#${collectionStartSeconds(entry)}`;
+}
+
+// Rows written before the start time moved into the link still carry it as a
+// field. Dropping it here means either refresh mode cleans them up.
+function pruneCollectionTimes(items) {
+  let pruned = 0;
+  for (const entry of items) {
+    if (!entry || typeof entry !== "object") continue;
+    for (const field of ["timestamp", "length", "lengthSeconds"]) {
+      if (Object.prototype.hasOwnProperty.call(entry, field)) {
+        delete entry[field];
+        pruned += 1;
+      }
+    }
+  }
+  return pruned;
+}
+
+function ensureCollection(content) {
+  if (!content.collection || typeof content.collection !== "object" || Array.isArray(content.collection)) {
+    content.collection = {};
+  }
+  if (!Array.isArray(content.collection.items)) content.collection.items = [];
+  if (typeof content.collection.title !== "string") {
+    content.collection.title = COLLECTION_TITLE;
+  }
+  return content.collection;
+}
+
 export function planHardRefresh(content, sources) {
   const next = structuredClone(content);
   const ordinals = sortedSourceOrdinals(sources);
@@ -299,6 +447,50 @@ export function planHardRefresh(content, sources) {
   next.gallery.funnyMoments.images = [...sources.funny]
     .sort((a, b) => b.lastModified - a.lastModified)
     .map(buildFunnyMoment);
+
+  // A failed description fetch must not wipe that video's existing entries.
+  const collection = ensureCollection(next);
+  const storedCollectionItems = collection.items;
+  const prunedTimes = pruneCollectionTimes(storedCollectionItems);
+  const existingByVideo = new Map();
+  for (const entry of storedCollectionItems) {
+    const videoId = collectionVideoId(entry);
+    if (!videoId) continue;
+    if (!existingByVideo.has(videoId)) existingByVideo.set(videoId, []);
+    existingByVideo.get(videoId).push(entry);
+  }
+  const rebuiltCollection = [];
+  let retainedCollection = 0;
+  for (const video of sources.collection.byVideo) {
+    if (video.error) {
+      const kept = existingByVideo.get(video.videoId) || [];
+      rebuiltCollection.push(...kept);
+      retainedCollection += kept.length;
+    } else {
+      rebuiltCollection.push(...video.items);
+    }
+  }
+  collection.items = rebuiltCollection;
+
+  // A readable description that no longer lists a timestamp is a real removal,
+  // unlike a failed fetch, so name the rows the rebuild dropped.
+  const keptCollectionKeys = new Set(rebuiltCollection.map(collectionEntryKey));
+  const retainedVideoIds = new Set(
+    sources.collection.byVideo
+      .filter((video) => video.error)
+      .map((video) => video.videoId),
+  );
+  const removedCollection = storedCollectionItems
+    .filter((entry) => {
+      const videoId = collectionVideoId(entry);
+      if (videoId && retainedVideoIds.has(videoId)) return false;
+      return !keptCollectionKeys.has(collectionEntryKey(entry));
+    })
+    .map((entry) => {
+      const title = entry?.title || "(untitled)";
+      const videoId = collectionVideoId(entry);
+      return videoId ? `${title} (${videoId})` : title;
+    });
 
   // Stored links may carry a ?usp= suffix, so identity is the file id rather than the raw URL.
   const entryKey = (entry) => extractDriveFileId(entry.img) || entry.img;
@@ -317,6 +509,7 @@ export function planHardRefresh(content, sources) {
       removedPerformances: content.performances.videos
         .filter((video) => !ordinals.includes(parseOrdinal(video.title)))
         .map((video) => video.title),
+      removedCollection,
       removedGroupPhotos: pruned(
         content.gallery.groupPhotos.images,
         next.gallery.groupPhotos.images,
@@ -325,6 +518,14 @@ export function planHardRefresh(content, sources) {
         content.gallery.funnyMoments.images,
         next.gallery.funnyMoments.images,
       ),
+      collection: {
+        total: collection.items.length,
+        retained: retainedCollection,
+        prunedTimes,
+        videosWithChapters: sources.collection.videosWithChapters.length,
+        videosWithoutChapters: sources.collection.videosWithoutChapters.length,
+        fetchErrors: sources.collection.chapterFetchErrors,
+      },
       pendingNotes: pendingNotes(sources),
       ignoredFiles: sources.ignored,
     },
@@ -362,6 +563,52 @@ export function planSoftRefresh(content, sources) {
     ...next.gallery.funnyMoments.images,
   ];
 
+  // Append only: a chapter already in the Gist is never edited or removed, so
+  // changing a timestamp in a description adds a second entry until a hard
+  // refresh rebuilds the list. Rows are only regrouped so the list keeps the
+  // "newest video first, timestamp ascending" order.
+  const collection = ensureCollection(next);
+  const knownCollectionKeys = new Set(collection.items.map(collectionEntryKey));
+  const newCollection = [];
+  for (const entry of sources.collection.items) {
+    const key = collectionEntryKey(entry);
+    if (knownCollectionKeys.has(key)) continue;
+    knownCollectionKeys.add(key);
+    newCollection.push(entry);
+  }
+
+  const groupByVideo = (entries) => {
+    const grouped = new Map();
+    for (const entry of entries) {
+      const videoId = collectionVideoId(entry);
+      if (!grouped.has(videoId)) grouped.set(videoId, []);
+      grouped.get(videoId).push(entry);
+    }
+    return grouped;
+  };
+  const existingByVideo = groupByVideo(collection.items);
+  const additionsByVideo = groupByVideo(newCollection);
+  const mergedItems = [];
+  const placedVideos = new Set();
+  for (const video of sources.collection.byVideo) {
+    if (placedVideos.has(video.videoId)) continue;
+    placedVideos.add(video.videoId);
+    const group = [
+      ...(existingByVideo.get(video.videoId) || []),
+      ...(additionsByVideo.get(video.videoId) || []),
+    ].sort((a, b) => collectionStartSeconds(a) - collectionStartSeconds(b));
+    mergedItems.push(...group);
+  }
+  // Videos no longer on the channel's first page are older, so they keep their
+  // stored order after the scanned groups.
+  for (const [videoId, group] of existingByVideo) {
+    if (placedVideos.has(videoId)) continue;
+    placedVideos.add(videoId);
+    mergedItems.push(...group);
+  }
+  collection.items = mergedItems;
+  const prunedTimes = pruneCollectionTimes(mergedItems);
+
   // A Drive file that is absent from the gist but whose ordinal is already listed means the
   // stored link points somewhere else, which only a hard refresh is allowed to rewrite.
   const staleLinks = sources.notes
@@ -375,6 +622,14 @@ export function planSoftRefresh(content, sources) {
       performancesAdded: newPerformances.map((video) => video.title),
       groupPhotosAdded: newPhotos.length,
       funnyMomentsAdded: newFunny.length,
+      collection: {
+        added: newCollection.length,
+        total: collection.items.length,
+        prunedTimes,
+        videosWithChapters: sources.collection.videosWithChapters.length,
+        videosWithoutChapters: sources.collection.videosWithoutChapters.length,
+        fetchErrors: sources.collection.chapterFetchErrors,
+      },
       staleLinks,
       pendingNotes: pendingNotes(sources),
       ignoredFiles: sources.ignored,
@@ -392,7 +647,9 @@ export async function runGistRefresh(mode) {
     mode === "soft" &&
     !summary.performancesAdded.length &&
     !summary.groupPhotosAdded &&
-    !summary.funnyMomentsAdded.length;
+    !summary.funnyMomentsAdded.length &&
+    !summary.collection.added &&
+    !summary.collection.prunedTimes;
 
   if (!unchanged) await writeGistContent(next);
 

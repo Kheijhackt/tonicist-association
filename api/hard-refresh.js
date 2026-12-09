@@ -2,6 +2,9 @@
 import { verifyAdminPassword } from "./admin-auth.js";
 import { runGistRefresh } from "../gist-refresh-core.mjs";
 
+// A channel scan fetches every recap watch page, so allow more than the default.
+export const config = { maxDuration: 60 };
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });

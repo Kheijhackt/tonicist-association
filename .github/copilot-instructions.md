@@ -12,6 +12,7 @@ This repository contains the official Tonicist Association website. It is a clie
 - `src/components/`: shared public-site components.
 - `src/views/admin/components/`: editors for the Gist-backed content sections.
 - `src/utils/ContentContext.js`: the app-wide content provider contract.
+- `youtube-collection.mjs`: keyless YouTube helpers shared by the refresh pipeline — description fetching, chapter-timestamp parsing, and timestamped link building. Pure ESM, no React.
 - `src/utils/linksCleaner.js`: Google Drive PDF/image URL conversion. Reuse these helpers instead of duplicating Drive-link parsing.
 - `src/utils/faqAssistant.js`: the assistant's retrieval engine (normalize, stem, BM25, query-side synonym and idiom expansion, negation scope, confidence tiers). Pure ESM with no React, no `fetch` and no `?raw` import, so `node --test tests/faq-assistant.test.mjs` can run it directly; callers pass the extra-context text in.
 - `src/styles/`: component-specific styles; `src/index.css` and `src/App.css` contain global styles.
@@ -57,6 +58,7 @@ Public routes are:
 - `/`: `Home`
 - `/events`: `Events`
 - `/performances`: `Performances`
+- `/collection`: `Collection`
 - `/resources`: `Resources`
 - `/gallery`: `Gallery`
 - `/faqs`: `Faqs`
@@ -75,6 +77,7 @@ announcements: { active, title, message }
 home: { title, subtitle, backgroundImagePath }
 events: { title, googleCalendarUrl, timerText, timerGoal }
 performances: { title, videos[] }
+collection: { title, items[] }
 resources: { title, items[] }
 gallery: { groupPhotos, funnyMoments }
 faqs: { title, items[] }
@@ -85,6 +88,7 @@ List-item shapes currently are:
 
 ```text
 performances.videos[]: { videoId, title, date, description, pdfPath }
+collection.items[]: { videoId, title, timestamp, length?, link }
 resources.items[]: { textHeader, textContent, pdfPath }
 gallery.groupPhotos and gallery.funnyMoments: { title, images[] }
 gallery.*.images[]: { img, title, description }
@@ -93,6 +97,8 @@ about.staff[]: { name, role, img }
 ```
 
 `timerGoal` is an ISO-style datetime with a `+08:00` timezone suffix produced by `EventsEditor`. Preserve that behavior unless the event-time model is deliberately migrated. YouTube performance media uses a raw `videoId`, not a full watch URL. Optional PDF links are stored in `pdfPath` and rendered through the Google Drive conversion helper where appropriate.
+
+`collection.items` is built from recap video descriptions and stores only `{ videoId, title, link }`: `link` is `https://www.youtube.com/watch?v=<videoId>&t=<seconds>s`, so the chapter start lives in the link rather than in a field. The card shows the title and opens the video at that moment; no duration is stored or displayed. Order is newest video first and start time ascending inside a video. Soft refresh matches entries by `${videoId}#${startSeconds}` read back out of the link, never deletes a stored entry and never changes a stored title or link, and adds only new keys; its one edit is dropping legacy `timestamp` / `length` / `lengthSeconds` fields (reported as `collection.prunedTimes`), which also counts as a write. When it writes, it re-normalises the stored order to that same newest-video-first, start-ascending shape. Hard refresh rebuilds the list but keeps a video's existing entries (pruned the same way) when its description could not be fetched. Programme Note and Group Screenshot chapters never become cards. The collage is a free-floating layout in `src/views/Collection.jsx`: absolutely positioned cards inside `.collection-canvas`, which is a plain sibling of the page heading rather than a bordered scroll box, sized from the canvas width with a gap that scales with it, and scrolled by the page itself.
 
 When changing this schema, update all of the affected surfaces together: `App.jsx` or the relevant view, the reusable consumer, the matching admin editor, the assistant grounding if applicable, and the API/admin persistence assumptions. Prefer backward-compatible reads or an explicit migration instead of making the live Gist payload incompatible.
 
@@ -111,12 +117,14 @@ Keep frontend requests relative (`/api/...`) so Vercel rewrites work in producti
 - `GET /api/get-gist`: requires `CONTENT_API`; returns the complete content JSON.
 - `POST /api/admin-auth`: accepts `{ password }`; checks `ADMIN_PASSWORD`.
 - `POST /api/update-gist`: accepts `{ content, password }`; checks `ADMIN_PASSWORD`, `GIST_ID`, and `GITHUB_TOKEN`, then patches `tonicist-contents.json` in GitHub.
+- `POST /api/soft-refresh`: accepts `{ password }`; appends new Drive and YouTube records (including `collection.items`) without deleting stored rows; it only fills an absent collection `length`. When it writes, the stored collection order is re-normalised.
+- `POST /api/hard-refresh`: accepts `{ password }`; rebuilds the Drive/YouTube-backed arrays and the collection from their live sources.
 - `GET /api/get-visitCount`: proxies `GET_VISIT_COUNT_API`.
 - `GET /api/update-visitCount`: proxies `UPDATE_VISIT_COUNT_API`.
 
 Serverless handlers use the Vercel-style `(req, res)` contract. Enforce the expected HTTP method, handle upstream HTTP failures, and return JSON. Validate request data at the server boundary. Do not trust client-side validation alone.
 
-Environment variables used by the server are `CONTENT_API`, `ADMIN_PASSWORD`, `GIST_ID`, `GITHUB_TOKEN`, `GET_VISIT_COUNT_API`, and `UPDATE_VISIT_COUNT_API`. Never print secret values in logs or errors. `.env` files, `.vercel`, `node_modules`, and `dist` are ignored and must not be committed.
+Environment variables used by the server are `CONTENT_API`, `ADMIN_PASSWORD`, `GIST_ID`, `GITHUB_TOKEN`, `GET_VISIT_COUNT_API`, `UPDATE_VISIT_COUNT_API`, `DRIVE_PROGRAMME_NOTES_FOLDER_ID`, `DRIVE_GROUP_PHOTOS_FOLDER_ID`, `DRIVE_FUNNY_MOMENTS_FOLDER_ID`, and `YOUTUBE_CHANNEL_HANDLE`. Never print secret values in logs or errors. `.env` files, `.vercel`, `node_modules`, and `dist` are ignored and must not be committed.
 
 ## Assistant Behavior
 
