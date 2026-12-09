@@ -32,22 +32,60 @@ from the admin panel writes the normalized shape back.
 
 The admin panel offers two buttons that read content straight from Google Drive
 and YouTube instead of requiring every link to be pasted by hand. They rewrite
-only `performances.videos`, `gallery.groupPhotos.images` and
-`gallery.funnyMoments.images`; every other section is written back unchanged.
+only `performances.videos`, `gallery.groupPhotos.images`,
+`gallery.funnyMoments.images` and `collection.items`; every other section is
+written back unchanged.
 
 - `POST /api/soft-refresh` appends records that are not in the Gist yet and
-  never edits or deletes an existing one. Performances are matched by the recital
+  never deletes an existing one. Performances are matched by the recital
   ordinal in their title, photos and funny moments by Drive file id, so a second
-  photo of the same recital is appended beside the first.
-- `POST /api/hard-refresh` rebuilds those three arrays from the current Drive
-  contents. It repairs mistyped links and deletes records whose file is gone from
-  Drive, and it discards manual edits inside the three arrays.
+  photo of the same recital is appended beside the first. Collection entries are
+  matched by video id plus start second (`<videoId>#<seconds>`), derived from the
+  stored link so hand-edited rows still match. Its only edit to a stored row is
+  dropping legacy `timestamp` / `length` fields, which now live in the link.
+- `POST /api/hard-refresh` rebuilds those arrays from the current Drive and
+  YouTube contents. It repairs mistyped links and deletes records whose file is
+  gone from Drive, and it discards manual edits inside those arrays. If a recap
+  video's description cannot be fetched, that video's existing collection
+  entries are kept instead of deleted.
 
 A performance is only listed once its YouTube recap exists, because the recap supplies the
 card thumbnail. A programme note whose recital has no recap yet is reported under
 `pendingNotes` and skipped, and a hard refresh drops a stored performance that has no
 matching recap. A missing programme note never blocks a card: the recital is listed with an
 empty `pdfPath`.
+
+## Collection
+
+`collection` in the Gist is
+`{ title: "Collection", items: [{ videoId, title, link }] }`.
+Each item is one musical piece read from a recap video's description: a line
+that starts with a timestamp (`0:00`, `12:34` or `1:02:34`) and a title. Lines
+titled **Programme Note** or **Group Screenshot** are production extras and are
+skipped, as are performer headers and lines without a timestamp. `link` is the
+watch URL with `&t=<seconds>s`, so the start time is carried by the link itself
+rather than a separate field, and the site renders the items as cards on
+`/collection` that show the title and open the video at that moment.
+
+Because no duration is stored, nothing has to be derived: the piece ends where
+the next chapter starts, which is what YouTube's own chapter list does. Rows
+written by earlier versions still carry `timestamp` / `length`; either refresh
+mode drops those fields on the next write (`collection.prunedTimes` in the
+summary) without touching the title or the link.
+
+Soft refresh only adds pieces, keyed by video id and start second, and never
+deletes a collected entry or changes a stored title or link, so editing a
+timestamp that was already collected adds a second entry rather than moving the
+old one. Apart from the timing-field cleanup above, a soft refresh writes only
+when it has something new. When it writes, it re-normalises the stored
+list to newest video first and start time ascending within each video. Run a hard
+refresh after editing descriptions: it rebuilds the whole list and removes
+entries whose timestamp line no longer exists. A video
+with no timestamp lines contributes nothing new (a video never collected stays
+absent, not broken), and cards already collected from a video whose description
+no longer lists timestamps stay until a hard refresh. The collection is built
+only from recap-titled uploads; Tom's performance and technical tutorials are
+ignored.
 
 Both need `DRIVE_PROGRAMME_NOTES_FOLDER_ID`, `DRIVE_GROUP_PHOTOS_FOLDER_ID`,
 `DRIVE_FUNNY_MOMENTS_FOLDER_ID` and `YOUTUBE_CHANNEL_HANDLE`, plus no Google API
@@ -58,7 +96,11 @@ it would append the correct file as a second record with the same ordinal.
 
 Two limits to keep in mind. The channel listing is read from one page of the Videos tab, so
 only the ~25 newest uploads are seen; when the channel outgrows that, a hard refresh stops
-finding the oldest recaps and would delete those performances. The folder listings come from
+finding the oldest recaps and would delete those performances and their collection entries.
+Collection extraction also reads each recap's public watch page one at a time in small
+batches, so a full scan costs one request per recap; if YouTube starts requiring consent or
+changes the page shape, those videos land in `collection.fetchErrors` and their existing
+entries are kept by a hard refresh. The folder listings come from
 Google's undocumented `embeddedfolderview` page, which can change shape without notice — a
 refresh reporting 0 files usually means sharing was turned off, not that the folder is empty.
 

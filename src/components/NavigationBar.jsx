@@ -47,6 +47,9 @@ function NavigationBar() {
             <Nav.Link as={Link} to="/performances" style={navStyles}>
               Performances
             </Nav.Link>
+            <Nav.Link as={Link} to="/collection" style={navStyles}>
+              Collection
+            </Nav.Link>
             {/* <Nav.Link as={Link} to="/resources" style={navStyles}>
               Resources
             </Nav.Link> */}

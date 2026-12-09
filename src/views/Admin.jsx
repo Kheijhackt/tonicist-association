@@ -65,23 +65,43 @@ export default function Admin() {
     const pending = result.pendingNotes?.length
       ? ` Waiting on a YouTube recap, so not listed: ${result.pendingNotes.join(", ")}.`
       : "";
+    const collection = result.collection || {};
+    const scan = ` Collection scan: ${collection.videosWithChapters || 0} videos with chapters, ${
+      collection.videosWithoutChapters || 0
+    } without${
+      collection.fetchErrors?.length
+        ? `, ${collection.fetchErrors.length} description fetch failed`
+        : ""
+    }.`;
+    const cleaned = collection.prunedTimes
+      ? ` Dropped the stored start time on ${collection.prunedTimes} collection ${
+          collection.prunedTimes === 1 ? "entry" : "entries"
+        }.`
+      : "";
     if (mode === "soft") {
       const parts = [
         `${result.performancesAdded?.length || 0} performances`,
         `${result.groupPhotosAdded || 0} group photos`,
         `${result.funnyMomentsAdded || 0} funny moments`,
+        `${collection.added || 0} collection entries (${collection.total || 0} total)`,
       ];
       const stale = result.staleLinks?.length
         ? ` Run a hard refresh to repair: ${result.staleLinks.join("; ")}`
         : "";
-      return `Added ${parts.join(", ")}.${stale}${pending}`;
+      return `Added ${parts.join(", ")}.${cleaned}${scan}${stale}${pending}`;
     }
     const removed = [
       ...(result.removedPerformances || []),
+      ...(result.removedCollection || []),
       ...(result.removedGroupPhotos || []),
       ...(result.removedFunnyMoments || []),
     ];
-    return `Rebuilt ${result.performances} performances, ${result.groupPhotos} group photos and ${result.funnyMoments} funny moments.${
+    const retained = collection.retained
+      ? ` ${collection.retained} collection entries kept because their description could not be read.`
+      : "";
+    return `Rebuilt ${result.performances} performances, ${result.groupPhotos} group photos, ${
+      result.funnyMoments
+    } funny moments and ${collection.total || 0} collection entries.${retained}${cleaned}${scan}${
       removed.length ? ` Removed: ${removed.join(", ")}.` : ""
     }${pending}`;
   }
@@ -90,7 +110,7 @@ export default function Admin() {
   async function refresh(mode) {
     if (mode === "hard") {
       const confirmed = window.confirm(
-        "Hard refresh rebuilds performances, group photos and funny moments from Google Drive and YouTube. Manual edits in those three sections are overwritten and links missing from Drive are deleted. Continue?",
+        "Hard refresh rebuilds performances, group photos, funny moments and the collection from Google Drive and YouTube. Manual edits in those sections are overwritten and links missing from Drive are deleted. Collection entries are kept only when their video description could not be read. Continue?",
       );
       if (!confirmed) return;
     }
@@ -255,7 +275,7 @@ export default function Admin() {
             cursor: "pointer",
           }}
         >
-          Soft Refresh From Drive
+          Soft Refresh From Drive &amp; YouTube
         </button>
         <button
           onClick={() => refresh("hard")}
@@ -268,7 +288,7 @@ export default function Admin() {
             cursor: "pointer",
           }}
         >
-          Hard Refresh From Drive
+          Hard Refresh From Drive &amp; YouTube
         </button>
       </div>
 
